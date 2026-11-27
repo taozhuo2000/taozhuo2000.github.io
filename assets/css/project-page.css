@@ -1,0 +1,1242 @@
+/* ==========================================================================
+   Standalone Academic Paper Project Page System
+   Synthesizing SAD (Castoro display + tinted method callouts),
+   EngiWorld (clean framework-free editorial rhythm + lightbox + disclosures),
+   and CruxSearch (banded sections + color-coded pillar cards + tabbed bar tables).
+   ========================================================================== */
+
+:root {
+  --pp-font-sans: 'Noto Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --pp-font-serif: 'Castoro', 'Noto Serif', Georgia, "Times New Roman", "Songti SC", "STSong", serif;
+  --pp-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Courier New", monospace;
+
+  --pp-paper: #ffffff;
+  --pp-soft: #f6f8fa;
+  --pp-surface: #ffffff;
+  --pp-line: #e3e7eb;
+  --pp-line-strong: #cfd7df;
+  --pp-ink: #1f2933;
+  --pp-ink-2: #3b4754;
+  --pp-muted: #5f6c78;
+
+  /* Default Theme: Cobalt Blue (QACap — inspired by CruxSearch & SAD) */
+  --pp-accent: #1d4f91;
+  --pp-accent-dark: #153b6e;
+  --pp-accent-soft: #eef4fc;
+  --pp-accent-track: #d6e3f5;
+  --pp-highlight-row: #eaf2fb;
+  --pp-amber: #c27803;
+  --pp-green: #1f7a53;
+  --pp-red: #b83e3e;
+
+  /* Pillar accent colors */
+  --pp-c1: #1d4f91;
+  --pp-c2: #0f766e;
+  --pp-c3: #7c5cc4;
+  --pp-c4: #b9770e;
+}
+
+/* COTEL Theme: Deep Editorial Teal (inspired by EngiWorld) */
+html[data-pp-theme="teal"] {
+  --pp-accent: #087d77;
+  --pp-accent-dark: #055e59;
+  --pp-accent-soft: #edf7f6;
+  --pp-accent-track: #cdeae7;
+  --pp-highlight-row: #e6f5f3;
+  --pp-c1: #087d77;
+  --pp-c2: #2563eb;
+  --pp-c3: #b9770e;
+  --pp-c4: #7c5cc4;
+}
+
+/* DQR-DETR Theme: Deep Indigo-Violet (distinctive OOD localization palette) */
+html[data-pp-theme="indigo"] {
+  --pp-accent: #4338ca;
+  --pp-accent-dark: #312e81;
+  --pp-accent-soft: #eef2ff;
+  --pp-accent-track: #d7defe;
+  --pp-highlight-row: #eef2ff;
+  --pp-c1: #4338ca;
+  --pp-c2: #0f766e;
+  --pp-c3: #c2410c;
+  --pp-c4: #7c3aed;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+}
+
+body.pp-body {
+  margin: 0;
+  padding: 0;
+  background: var(--pp-paper);
+  color: var(--pp-ink);
+  font-family: var(--pp-font-sans);
+  font-size: 16.5px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: var(--pp-accent);
+  text-decoration: none;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+a:hover {
+  color: var(--pp-accent-dark);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--pp-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.pp-skip-link {
+  position: fixed;
+  top: -80px;
+  left: 16px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--pp-ink);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.pp-skip-link:focus {
+  top: 12px;
+}
+
+.pp-container {
+  width: min(1080px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.pp-narrow {
+  max-width: 900px;
+}
+
+/* ==========================================================================
+   Sticky Glassmorphic Top Header (EngiWorld + CruxSearch style)
+   ========================================================================== */
+.pp-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--pp-line);
+}
+
+.pp-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 58px;
+}
+
+.pp-header__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pp-home-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pp-muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pp-home-back:hover {
+  color: var(--pp-ink);
+}
+
+.pp-header__sep {
+  color: var(--pp-line-strong);
+}
+
+.pp-brand {
+  color: var(--pp-accent);
+  font-weight: 700;
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.pp-nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.pp-nav a {
+  color: var(--pp-muted);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.pp-nav a:hover,
+.pp-nav a.is-current {
+  color: var(--pp-accent);
+  border-bottom-color: var(--pp-accent);
+}
+
+.pp-header__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pp-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--pp-line-strong);
+  border-radius: 999px;
+  background: var(--pp-soft);
+  color: var(--pp-ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.pp-lang-btn:hover {
+  border-color: var(--pp-accent);
+  color: var(--pp-accent);
+  background: var(--pp-accent-soft);
+}
+
+/* ==========================================================================
+   Hero Header (SAD Castoro serif + CruxSearch capsule pills)
+   ========================================================================== */
+.pp-hero {
+  padding: 54px 0 38px;
+  text-align: center;
+  background: linear-gradient(180deg, var(--pp-soft) 0%, var(--pp-paper) 58%);
+  border-bottom: 1px solid var(--pp-line);
+}
+
+.pp-venue-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.pp-venue-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 13px;
+  border-radius: 999px;
+  background: var(--pp-accent);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.pp-venue-full {
+  color: var(--pp-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pp-title {
+  margin: 0 auto 14px;
+  max-width: 880px;
+  color: var(--pp-ink);
+  font-family: var(--pp-font-serif);
+  font-size: clamp(27px, 3.6vw, 42px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+.pp-subtitle {
+  margin: 0 auto 20px;
+  max-width: 740px;
+  color: var(--pp-ink-2);
+  font-size: 17.5px;
+  line-height: 1.55;
+}
+
+.pp-authors {
+  margin: 0 auto 10px;
+  max-width: 820px;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--pp-ink);
+}
+
+.pp-authors strong {
+  color: var(--pp-accent-dark);
+  font-weight: 700;
+}
+
+.pp-authors sup {
+  font-size: 0.72em;
+  color: var(--pp-accent);
+  margin-left: 1px;
+}
+
+.pp-affiliations {
+  margin: 0 auto 8px;
+  max-width: 820px;
+  color: var(--pp-muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.pp-affiliations sup {
+  color: var(--pp-accent);
+  font-weight: 700;
+  margin-right: 2px;
+}
+
+.pp-author-notes {
+  margin: 4px 0 24px;
+  color: var(--pp-muted);
+  font-size: 13.5px;
+}
+
+.pp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.pp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--pp-line-strong);
+  border-radius: 999px;
+  background: var(--pp-paper);
+  color: var(--pp-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.pp-btn:hover {
+  border-color: var(--pp-accent);
+  color: var(--pp-accent);
+  background: var(--pp-accent-soft);
+  transform: translateY(-1px);
+}
+
+.pp-btn--primary {
+  background: var(--pp-accent);
+  border-color: var(--pp-accent);
+  color: #ffffff;
+}
+
+.pp-btn--primary:hover {
+  background: var(--pp-accent-dark);
+  border-color: var(--pp-accent-dark);
+  color: #ffffff;
+}
+
+.pp-btn--dark {
+  background: #252f3a;
+  border-color: #252f3a;
+  color: #ffffff;
+}
+
+.pp-btn--dark:hover {
+  background: var(--pp-accent);
+  border-color: var(--pp-accent);
+  color: #ffffff;
+}
+
+.pp-btn--soon {
+  background: var(--pp-soft);
+  border-color: var(--pp-line);
+  color: var(--pp-muted);
+  cursor: default;
+}
+
+.pp-btn--soon small {
+  font-size: 11.5px;
+  opacity: 0.85;
+  margin-left: 2px;
+}
+
+.pp-btn--soon:hover {
+  transform: none;
+  background: var(--pp-soft);
+  border-color: var(--pp-line);
+  color: var(--pp-muted);
+}
+
+/* ==========================================================================
+   Alternating Banded Sections (CruxSearch + SAD rhythm)
+   ========================================================================== */
+.pp-section {
+  padding: 58px 0;
+  background: var(--pp-paper);
+}
+
+.pp-section--soft {
+  background: var(--pp-soft);
+  border-top: 1px solid var(--pp-line);
+  border-bottom: 1px solid var(--pp-line);
+}
+
+.pp-section__head {
+  margin-bottom: 28px;
+}
+
+.pp-section__head--center {
+  text-align: center;
+}
+
+.pp-eyebrow {
+  margin: 0 0 6px;
+  color: var(--pp-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pp-section h2 {
+  margin: 0 0 10px;
+  color: var(--pp-ink);
+  font-size: clamp(24px, 2.8vw, 31px);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+}
+
+.pp-section__lead {
+  margin: 0;
+  max-width: 780px;
+  color: var(--pp-muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.pp-section__head--center .pp-section__lead {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.pp-section h3 {
+  margin: 0 0 8px;
+  color: var(--pp-ink);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.pp-prose p {
+  margin: 0 0 16px;
+  color: var(--pp-ink-2);
+  font-size: 16.5px;
+  line-height: 1.75;
+}
+
+.pp-prose p:last-child {
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+   TL;DR Callout & KPI Stat Strip (CruxSearch + SAD style)
+   ========================================================================== */
+.pp-tldr {
+  margin: 0 auto 30px;
+  padding: 18px 22px;
+  border-left: 4px solid var(--pp-accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--pp-accent-soft);
+  color: var(--pp-ink);
+  font-size: 16px;
+  line-height: 1.68;
+}
+
+.pp-tldr strong {
+  color: var(--pp-accent-dark);
+}
+
+.pp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 28px 0 36px;
+}
+
+.pp-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 16px;
+  border: 1px solid var(--pp-line);
+  border-radius: 10px;
+  background: var(--pp-paper);
+  text-align: center;
+}
+
+.pp-stat__val {
+  color: var(--pp-accent);
+  font-family: var(--pp-font-serif);
+  font-size: clamp(24px, 2.8vw, 31px);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-stat__label {
+  margin-top: 6px;
+  color: var(--pp-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.pp-stat__sub {
+  margin-top: 3px;
+  color: var(--pp-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   Click-to-Zoom Figures (EngiWorld + CruxSearch style)
+   ========================================================================== */
+.pp-figure {
+  margin: 0 0 28px;
+}
+
+.pp-figure:last-child {
+  margin-bottom: 0;
+}
+
+.pp-figure-zoom {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--pp-line);
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: zoom-in;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  text-align: center;
+}
+
+.pp-figure-zoom:hover {
+  border-color: var(--pp-accent);
+  box-shadow: 0 10px 28px rgba(31, 41, 51, 0.08);
+}
+
+.pp-figure-zoom img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+.pp-figure-zoom--medium img {
+  max-width: 780px;
+}
+
+.pp-figure-zoom--compact img {
+  max-width: 620px;
+}
+
+.pp-zoom-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(31, 41, 51, 0.78);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.pp-figure-zoom:hover .pp-zoom-hint,
+.pp-figure-zoom:focus-visible .pp-zoom-hint {
+  opacity: 1;
+}
+
+.pp-figure figcaption {
+  margin-top: 10px;
+  color: var(--pp-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.pp-figure figcaption strong {
+  color: var(--pp-ink);
+}
+
+/* ==========================================================================
+   Color-Coded Pillar Cards (CruxSearch .families style) & Tinted Callouts (SAD)
+   ========================================================================== */
+.pp-pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.pp-pillar-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pp-pillar-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.pp-pillar {
+  padding: 20px;
+  border: 1px solid var(--pp-line);
+  border-top: 3.5px solid var(--pillar-color, var(--pp-accent));
+  border-radius: 10px;
+  background: var(--pp-paper);
+}
+
+.pp-pillar__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pp-pillar__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--pillar-color, var(--pp-accent));
+  color: #ffffff;
+  font-family: var(--pp-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pp-pillar h3 {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.3;
+}
+
+.pp-pillar p {
+  margin: 0;
+  color: var(--pp-ink-2);
+  font-size: 14.5px;
+  line-height: 1.62;
+}
+
+.pp-pillar--c1 { --pillar-color: var(--pp-c1); }
+.pp-pillar--c2 { --pillar-color: var(--pp-c2); }
+.pp-pillar--c3 { --pillar-color: var(--pp-c3); }
+.pp-pillar--c4 { --pillar-color: var(--pp-c4); }
+
+/* SAD-style tinted callout cards */
+.pp-callout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.pp-callout {
+  padding: 18px 20px;
+  border-radius: 8px;
+  border-left: 4px solid var(--pp-accent);
+  background: var(--pp-accent-soft);
+}
+
+.pp-callout--green {
+  border-left-color: #2f855a;
+  background: #f0f9f4;
+}
+
+.pp-callout--amber {
+  border-left-color: #b9770e;
+  background: #fdf6e9;
+}
+
+.pp-callout--purple {
+  border-left-color: #6d4ec4;
+  background: #f4f1fc;
+}
+
+.pp-callout h4 {
+  margin: 0 0 6px;
+  color: var(--pp-ink);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.pp-callout p {
+  margin: 0;
+  color: var(--pp-ink-2);
+  font-size: 14.5px;
+  line-height: 1.62;
+}
+
+/* 2-column Split Layouts */
+.pp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 30px;
+  align-items: center;
+}
+
+.pp-split > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pp-split--even {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.pp-split--reverse > :first-child {
+  order: 2;
+}
+
+/* ==========================================================================
+   Interactive Tabbed Leaderboards & Academic Tables (CruxSearch + EngiWorld)
+   ========================================================================== */
+.pp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--pp-line);
+}
+
+.pp-tab-btn {
+  position: relative;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--pp-muted);
+  font-family: var(--pp-font-sans);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.pp-tab-btn:hover {
+  color: var(--pp-ink);
+}
+
+.pp-tab-btn.is-active {
+  color: var(--pp-accent);
+  border-bottom-color: var(--pp-accent);
+}
+
+.pp-tab-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pp-tab-panel[hidden] {
+  display: none;
+}
+
+.pp-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--pp-line);
+  border-radius: 10px;
+  background: var(--pp-paper);
+  margin-bottom: 18px;
+}
+
+.pp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pp-table th,
+.pp-table td {
+  padding: 11px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--pp-line);
+}
+
+.pp-table thead th {
+  background: #f8fafc;
+  color: var(--pp-ink-2);
+  font-size: 13px;
+  font-weight: 700;
+  border-bottom: 1.5px solid var(--pp-line-strong);
+}
+
+.pp-table th.num,
+.pp-table td.num {
+  text-align: right;
+}
+
+.pp-table th.center,
+.pp-table td.center {
+  text-align: center;
+}
+
+.pp-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.pp-table tbody tr:hover {
+  background: #fafcfd;
+}
+
+.pp-table tr.pp-grp td {
+  background: var(--pp-soft);
+  color: var(--pp-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+}
+
+.pp-table tr.pp-ours {
+  background: var(--pp-highlight-row);
+  font-weight: 700;
+}
+
+.pp-table tr.pp-ours:hover {
+  background: var(--pp-accent-soft);
+}
+
+.pp-table tr.pp-ours td {
+  color: var(--pp-ink);
+}
+
+.pp-venue-mini {
+  margin-left: 6px;
+  color: var(--pp-muted);
+  font-size: 12px;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.pp-gain {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(31, 122, 83, 0.12);
+  color: var(--pp-green);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.pp-bar-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.pp-bar {
+  display: inline-block;
+  width: 78px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pp-accent-track);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.pp-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pp-accent);
+}
+
+.pp-table-note {
+  margin: 0 0 18px;
+  color: var(--pp-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.pp-check {
+  color: var(--pp-green);
+  font-weight: 700;
+}
+
+.pp-dash {
+  color: var(--pp-line-strong);
+}
+
+/* ==========================================================================
+   Qualitative Cards & Collapsible Disclosures (EngiWorld style)
+   ========================================================================== */
+.pp-case-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.pp-case-card {
+  padding: 18px 20px;
+  border: 1px solid var(--pp-line);
+  border-radius: 10px;
+  background: var(--pp-paper);
+}
+
+.pp-case-card__tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--pp-accent-soft);
+  color: var(--pp-accent-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pp-case-card h4 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  color: var(--pp-ink);
+}
+
+.pp-case-card p {
+  margin: 0;
+  color: var(--pp-ink-2);
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+.pp-details {
+  margin-top: 22px;
+  border: 1px solid var(--pp-line);
+  border-radius: 10px;
+  background: var(--pp-paper);
+  overflow: hidden;
+}
+
+.pp-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 20px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 15.5px;
+  color: var(--pp-ink);
+  list-style: none;
+}
+
+.pp-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.pp-details summary::after {
+  content: "+";
+  font-size: 20px;
+  line-height: 1;
+  color: var(--pp-accent);
+  font-weight: 400;
+}
+
+.pp-details[open] summary::after {
+  content: "−";
+}
+
+.pp-details[open] summary {
+  border-bottom: 1px solid var(--pp-line);
+  background: var(--pp-soft);
+}
+
+.pp-details__body {
+  padding: 20px;
+}
+
+/* ==========================================================================
+   BibTeX Citation Block (EngiWorld + CruxSearch style)
+   ========================================================================== */
+.pp-cite-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.pp-cite-head h2 {
+  margin: 0;
+}
+
+.pp-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border: 1px solid var(--pp-line-strong);
+  border-radius: 8px;
+  background: var(--pp-paper);
+  color: var(--pp-ink);
+  font-family: var(--pp-font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.pp-copy-btn:hover {
+  border-color: var(--pp-accent);
+  color: var(--pp-accent);
+  background: var(--pp-accent-soft);
+}
+
+.pp-copy-btn.is-copied {
+  border-color: var(--pp-green);
+  color: var(--pp-green);
+  background: #edf9f2;
+}
+
+.pp-bibtex {
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--pp-line);
+  border-radius: 10px;
+  background: var(--pp-soft);
+  color: var(--pp-ink);
+  font-family: var(--pp-font-mono);
+  font-size: 13.5px;
+  line-height: 1.62;
+  overflow-x: auto;
+}
+
+.pp-section--soft .pp-bibtex {
+  background: var(--pp-paper);
+}
+
+/* ==========================================================================
+   Footer & Native Lightbox Modal
+   ========================================================================== */
+.pp-footer {
+  padding: 28px 0;
+  border-top: 1px solid var(--pp-line);
+  background: var(--pp-paper);
+}
+
+.pp-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--pp-muted);
+  font-size: 13.5px;
+}
+
+.pp-footer__inner p {
+  margin: 0;
+}
+
+.pp-top-link {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+dialog.pp-lightbox {
+  max-width: 95vw;
+  max-height: 92vh;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  overflow: visible;
+}
+
+dialog.pp-lightbox::backdrop {
+  background: rgba(15, 23, 32, 0.80);
+  backdrop-filter: blur(4px);
+}
+
+.pp-lightbox__frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  max-width: 94vw;
+  max-height: 90vh;
+}
+
+.pp-lightbox__close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #1f2933;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.pp-lightbox__close:hover {
+  background: var(--pp-accent);
+}
+
+.pp-lightbox__img {
+  max-width: 90vw;
+  max-height: 76vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.pp-lightbox__caption {
+  margin: 12px 0 0;
+  max-width: 820px;
+  color: var(--pp-ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ==========================================================================
+   Responsive Rules
+   ========================================================================== */
+@media (max-width: 920px) {
+  .pp-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pp-pillar-grid,
+  .pp-pillar-grid--4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-split,
+  .pp-split--even,
+  .pp-callout-grid,
+  .pp-case-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-split--reverse > :first-child {
+    order: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  body.pp-body {
+    font-size: 15.5px;
+  }
+
+  .pp-container {
+    width: calc(100% - 28px);
+  }
+
+  .pp-nav {
+    display: none;
+  }
+
+  .pp-hero {
+    padding: 36px 0 28px;
+  }
+
+  .pp-section {
+    padding: 40px 0;
+  }
+
+  .pp-pillar-grid--2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-table td:first-child,
+  .pp-table th:first-child {
+    position: sticky;
+    left: 0;
+    background: inherit;
+    z-index: 1;
+  }
+
+  .pp-table tbody tr:not(.pp-ours):not(.pp-grp) td:first-child {
+    background: var(--pp-paper);
+  }
+
+  .pp-bar {
+    display: none;
+  }
+
+  .pp-footer__inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 440px) {
+  .pp-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-actions {
+    gap: 8px;
+  }
+
+  .pp-btn {
+    padding: 0 14px;
+    font-size: 13.5px;
+  }
+}

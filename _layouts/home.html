@@ -4,125 +4,211 @@ layout: default
 {% assign home = site.data.home[page.lang] %}
 {% assign locale_prefix = '' %}
 {% if page.lang == 'zh' %}{% assign locale_prefix = '/zh' %}{% endif %}
+
 <main id="main" class="home-main">
-  <section class="home-hero" id="about-me" aria-labelledby="profile-name">
-    <div class="hero-copy">
-      <p class="eyebrow">{{ home.eyebrow }}</p>
-      <h1 id="profile-name">{{ home.name }} <span class="hero-other-name" lang="{% if page.lang == 'zh' %}en{% else %}zh{% endif %}">{{ home.other_name }}</span></h1>
-      <p class="hero-role">{{ home.role }}</p>
-      <a class="hero-email" href="mailto:{{ site.author.email }}"><span aria-hidden="true">✉</span>{{ site.author.email }}</a>
-      <nav class="hero-social" aria-label="{% if page.lang == 'zh' %}学术链接{% else %}Academic profiles{% endif %}">
-        <a href="{{ site.author.googlescholar }}">Google Scholar</a>
-        <a href="{{ site.author.orcid }}">ORCID</a>
-        <a href="https://github.com/{{ site.author.github }}">GitHub</a>
-        <a href="{{ locale_prefix | append: '/cv/' | relative_url }}">{{ home.cv }}</a>
-      </nav>
-    </div>
-    <div class="hero-portrait" aria-hidden="true">
-      <img src="{{ '/images/avatar.svg' | relative_url }}" alt="" width="420" height="420" fetchpriority="high">
-    </div>
-  </section>
-
-  <section class="home-section about-section" id="about" aria-labelledby="about-heading">
-    <h2 id="about-heading"><span class="section-icon" aria-hidden="true">👨‍💻</span>{{ home.about_title }}</h2>
-    <div class="about-card">
-      <p class="about-lead">{{ home.headline }} <em>{{ home.headline_accent }}</em></p>
-      <p>{{ home.bio }}</p>
-      <p class="about-affiliation">{{ home.affiliation }}</p>
-    </div>
-  </section>
-
-  <section class="home-section news-section" id="news" aria-labelledby="news-heading">
-    <div class="section-heading">
-      <h2 id="news-heading"><span class="section-icon" aria-hidden="true">📰</span>{{ home.news_section_title }}</h2>
-      <a class="text-link" href="{{ locale_prefix | append: '/news/' | relative_url }}">{{ home.news_link }} <span aria-hidden="true">↗</span></a>
-    </div>
-    <div class="news-panel">{% include news-list.html lang=page.lang limit=4 %}</div>
-  </section>
-
-  <section class="home-section publications-section" id="publications" aria-labelledby="publications-heading">
-    <div class="section-heading section-heading--stacked">
-      <div>
-        <h2 id="publications-heading"><span class="section-icon" aria-hidden="true">✨</span>{{ home.featured_title }}</h2>
-        <p class="section-description">{{ home.work_description }}</p>
-      </div>
-      <a class="text-link" href="{{ locale_prefix | append: '/publications/' | relative_url }}">{{ home.all_publications }} <span aria-hidden="true">↗</span></a>
-    </div>
-    <div class="selected-publications">
-      {% assign selected_publications = site.publications | where: "lang", page.lang | where: "selected", true | sort: "date" | reverse %}
-      {% for post in selected_publications %}{% include publication-card.html post=post lang=page.lang %}{% endfor %}
-    </div>
-    <p class="author-note">{{ home.author_note }}</p>
-  </section>
-
-  <section class="home-section research-section" id="research" aria-labelledby="research-heading">
-    <div class="section-heading section-heading--stacked">
-      <div>
-        <h2 id="research-heading"><span class="section-icon" aria-hidden="true">🧭</span>{{ home.research_title }}</h2>
-        <p class="section-description">{{ home.research_description }}</p>
+  <!-- Editorial Hero & Introduction inspired by torpedo2003.github.io -->
+  <section class="home-hero-band" id="about-me" aria-labelledby="profile-name">
+    <div class="home-container">
+      <div class="home-hero">
+        <div class="hero-portrait">
+          <img src="{{ '/images/avatar.svg' | relative_url }}" alt="{{ home.name }}" width="220" height="220" fetchpriority="high">
+        </div>
+        <div class="hero-copy">
+          <p class="eyebrow">{{ home.eyebrow }}</p>
+          <h1 id="profile-name">{{ home.name }} <span class="hero-other-name" lang="{% if page.lang == 'zh' %}en{% else %}zh{% endif %}">{{ home.other_name }}</span></h1>
+          <p class="hero-role">{{ home.role }}</p>
+          <div class="hero-actions" role="navigation" aria-label="{% if page.lang == 'zh' %}学术与联系方式{% else %}Academic profiles and contact{% endif %}">
+            <a class="hero-pill hero-pill--primary" href="mailto:{{ site.author.email }}">
+              <i class="fas fa-envelope" aria-hidden="true"></i>
+              <span>{{ site.author.email }}</span>
+            </a>
+            <a class="hero-pill" href="{{ site.author.googlescholar }}" target="_blank" rel="noopener">
+              <i class="ai ai-google-scholar" aria-hidden="true"></i>
+              <span>Google Scholar</span>
+            </a>
+            <a class="hero-pill" href="https://github.com/{{ site.author.github }}" target="_blank" rel="noopener">
+              <i class="fab fa-github" aria-hidden="true"></i>
+              <span>GitHub</span>
+            </a>
+            <a class="hero-pill" href="{{ site.author.orcid }}" target="_blank" rel="noopener">
+              <i class="ai ai-orcid" aria-hidden="true"></i>
+              <span>ORCID</span>
+            </a>
+            <a class="hero-pill" href="{{ locale_prefix | append: '/cv/' | relative_url }}">
+              <i class="fas fa-file-lines" aria-hidden="true"></i>
+              <span>{{ home.cv }}</span>
+            </a>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="research-directions">
-      {% for direction in home.directions %}
-      <article class="research-direction">
-        <span class="research-direction__number" aria-hidden="true">{{ direction.number }}</span>
+  </section>
+
+  <div class="home-container">
+    <!-- About -->
+    <section class="home-section about-section" id="about" aria-labelledby="about-heading">
+      <h2 class="section-title" id="about-heading">{{ home.about_title }}</h2>
+      <div class="about-body">
+        <p class="about-lead">{{ home.headline }} <em>{{ home.headline_accent }}</em></p>
+        <p>{{ home.bio }}</p>
+        <p class="about-affiliation">{{ home.affiliation }}</p>
+      </div>
+    </section>
+
+    <!-- News -->
+    <section class="home-section news-section" id="news" aria-labelledby="news-heading">
+      <div class="section-heading">
+        <h2 class="section-title" id="news-heading">{{ home.news_section_title }}</h2>
+        <a class="text-link" href="{{ locale_prefix | append: '/news/' | relative_url }}">{{ home.news_link }} <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="news-surface">
+        {% include news-list.html lang=page.lang limit=5 %}
+      </div>
+    </section>
+
+    <!-- Selected Publications with topic filter pills -->
+    <section class="home-section publications-section" id="publications" aria-labelledby="publications-heading">
+      <div class="section-heading section-heading--pubs">
         <div>
-          <p class="eyebrow">{{ direction.label }}</p>
+          <h2 class="section-title" id="publications-heading">{{ home.featured_title }}</h2>
+          <p class="section-description">{{ home.work_description }}</p>
+        </div>
+        <a class="text-link" href="{{ locale_prefix | append: '/publications/' | relative_url }}">{{ home.all_publications }} <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="pub-filters" role="group" aria-label="{% if page.lang == 'zh' %}按研究主题筛选论文{% else %}Filter publications by topic{% endif %}">
+        <button type="button" class="pub-filter-btn is-active" data-filter="all" aria-pressed="true">{% if page.lang == 'zh' %}全部 (3){% else %}All (3){% endif %}</button>
+        <button type="button" class="pub-filter-btn" data-filter="video" aria-pressed="false">{% if page.lang == 'zh' %}视频时序定位 (2){% else %}Video Localization (2){% endif %}</button>
+        <button type="button" class="pub-filter-btn" data-filter="vqa" aria-pressed="false">{% if page.lang == 'zh' %}知识型视觉问答 (1){% else %}Knowledge-based VQA (1){% endif %}</button>
+      </div>
+
+      <div class="selected-publications" id="home-publications-list">
+        {% assign selected_publications = site.publications | where: "lang", page.lang | where: "selected", true | sort: "date" | reverse %}
+        {% for post in selected_publications %}{% include publication-card.html post=post lang=page.lang %}{% endfor %}
+      </div>
+      <p class="author-note">{{ home.author_note }}</p>
+    </section>
+
+    <!-- Research Directions -->
+    <section class="home-section research-section" id="research" aria-labelledby="research-heading">
+      <div class="section-heading">
+        <div>
+          <h2 class="section-title" id="research-heading">{{ home.research_title }}</h2>
+          <p class="section-description">{{ home.research_description }}</p>
+        </div>
+      </div>
+      <div class="research-directions">
+        {% for direction in home.directions %}
+        <article class="research-direction">
+          <div class="research-direction__top">
+            <span class="research-direction__number" aria-hidden="true">{{ direction.number }}</span>
+            <span class="research-direction__label">{{ direction.label }}</span>
+          </div>
           <h3>{{ direction.title }}</h3>
           <p>{{ direction.description }}</p>
           {% if direction.url %}
-            <a class="research-direction__evidence" href="{{ direction.url | relative_url }}">{{ direction.evidence }} <span aria-hidden="true">↗</span></a>
+            <a class="research-direction__evidence" href="{{ direction.url | relative_url }}">{{ direction.evidence }} <span aria-hidden="true">→</span></a>
           {% else %}
             <span class="research-direction__evidence research-direction__evidence--interest">{{ direction.evidence }}</span>
           {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Education & Engineering Experience -->
+    <section class="home-section background-section" id="background" aria-labelledby="background-heading">
+      <div class="section-heading">
+        <h2 class="section-title" id="background-heading">{{ home.background_title }}</h2>
+        <a class="text-link" href="{{ locale_prefix | append: '/cv/' | relative_url }}">{{ home.cv }} <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="education-list">
+        {% for item in home.education %}
+        <article class="education-item">
+          <div class="education-item__date">{{ item.dates }}</div>
+          <div class="education-item__body">
+            <h3>{{ item.institution }}</h3>
+            <p class="education-item__degree">{{ item.degree }}</p>
+            {% if item.detail %}<p class="education-item__detail">{{ item.detail }}</p>{% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <article class="engineering-note">
+        <div class="engineering-note__main">
+          <span class="engineering-note__tag">{{ home.project_label }}</span>
+          <h3>{{ home.project_title }}</h3>
+          <p>{{ home.project_description }}</p>
+        </div>
+        <div class="engineering-note__aside">
+          <span class="engineering-note__date">{{ home.project_date }}</span>
+          <a class="text-link" href="{{ locale_prefix | append: '/cv/' | relative_url }}">{{ home.project_link }} <span aria-hidden="true">→</span></a>
         </div>
       </article>
-      {% endfor %}
-    </div>
-  </section>
+    </section>
 
-  <section class="home-section writing-section" id="writing" aria-labelledby="writing-heading">
-    <div class="section-heading">
-      <div>
-        <h2 id="writing-heading"><span class="section-icon" aria-hidden="true">✍️</span>{{ home.writing_title }}</h2>
-        <p class="section-description">{{ home.writing_description }}</p>
+    <!-- Notes & Writing -->
+    <section class="home-section writing-section" id="writing" aria-labelledby="writing-heading">
+      <div class="section-heading">
+        <div>
+          <h2 class="section-title" id="writing-heading">{{ home.writing_title }}</h2>
+          <p class="section-description">{{ home.writing_description }}</p>
+        </div>
+        <a class="text-link" href="{{ locale_prefix | append: '/blog/' | relative_url }}">{{ home.all_writing }} <span aria-hidden="true">→</span></a>
       </div>
-      <a class="text-link" href="{{ locale_prefix | append: '/blog/' | relative_url }}">{{ home.all_writing }} <span aria-hidden="true">↗</span></a>
-    </div>
-    <div class="writing-list">
-      {% assign recent_posts = site.posts | where: "lang", page.lang %}
-      {% for post in recent_posts limit: 3 %}
-      <article class="writing-item">
-        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %Y' }}</time>
-        <div><h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3><p>{{ post.excerpt | markdownify | strip_html }}</p></div>
-        <span class="writing-item__arrow" aria-hidden="true">↗</span>
-      </article>
-      {% endfor %}
-    </div>
-  </section>
+      <div class="writing-list">
+        {% assign recent_posts = site.posts | where: "lang", page.lang %}
+        {% for post in recent_posts limit: 3 %}
+        <article class="writing-item">
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %Y' }}</time>
+          <div class="writing-item__body">
+            <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+            <p>{{ post.excerpt | markdownify | strip_html }}</p>
+          </div>
+          <span class="writing-item__arrow" aria-hidden="true">→</span>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
 
-  <section class="home-section background-section" id="background" aria-labelledby="background-heading">
-    <div class="section-heading">
-      <h2 id="background-heading"><span class="section-icon" aria-hidden="true">🎓</span>{{ home.background_title }}</h2>
-      <a class="text-link" href="{{ locale_prefix | append: '/cv/' | relative_url }}">{{ home.cv }} <span aria-hidden="true">↗</span></a>
-    </div>
-    <div class="education-list">
-      {% for item in home.education %}
-      <article class="education-item">
-        <span class="education-item__date">{{ item.dates }}</span>
-        <div><h3>{{ item.institution }}</h3><p>{{ item.degree }}</p>{% if item.detail %}<p class="education-item__detail">{{ item.detail }}</p>{% endif %}</div>
-      </article>
-      {% endfor %}
-    </div>
-    <article class="engineering-note">
-      <div><p class="eyebrow">{{ home.project_label }}</p><h3>{{ home.project_title }}</h3><p>{{ home.project_description }}</p></div>
-      <div class="engineering-note__aside"><span>{{ home.project_date }}</span><a class="text-link" href="{{ locale_prefix | append: '/cv/' | relative_url }}">{{ home.project_link }} <span aria-hidden="true">↗</span></a></div>
-    </article>
-  </section>
+    <!-- Contact -->
+    <section class="contact-section" id="contact" aria-labelledby="contact-heading">
+      <div>
+        <p class="eyebrow">{{ home.contact_eyebrow }}</p>
+        <h2 id="contact-heading">{{ home.contact_title }}</h2>
+        <p class="contact-desc">{{ home.contact_description }}</p>
+      </div>
+      <a class="contact-email" href="mailto:{{ site.author.email }}">{{ site.author.email }} <span aria-hidden="true">↗</span></a>
+    </section>
 
-  <section class="contact-section" id="contact" aria-labelledby="contact-heading">
-    <div><p class="eyebrow">{{ home.contact_eyebrow }}</p><h2 id="contact-heading">{{ home.contact_title }}</h2><p>{{ home.contact_description }}</p></div>
-    <a class="contact-email" href="mailto:{{ site.author.email }}">{{ site.author.email }} <span aria-hidden="true">↗</span></a>
-  </section>
-  <div class="home-bottom"><span>BEIJING, CHINA · 北京</span><a href="#about-me">{{ home.back_to_top }}</a></div>
+    <div class="home-bottom">
+      <span>BEIJING, CHINA · 北京</span>
+      <a href="#about-me">{{ home.back_to_top }}</a>
+    </div>
+  </div>
 </main>
+
+<script>
+  (function () {
+    var filterBar = document.querySelector('.pub-filters');
+    var list = document.getElementById('home-publications-list');
+    if (!filterBar || !list) return;
+    var buttons = filterBar.querySelectorAll('.pub-filter-btn');
+    var cards = list.querySelectorAll('.publication-card');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var group = btn.getAttribute('data-filter');
+        buttons.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        cards.forEach(function (card) {
+          var match = group === 'all' || card.getAttribute('data-filter-group') === group;
+          card.hidden = !match;
+        });
+      });
+    });
+  }());
+</script>

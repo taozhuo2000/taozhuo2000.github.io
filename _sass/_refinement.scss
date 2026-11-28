@@ -213,20 +213,15 @@ summary:focus-visible {
   color: var(--heading-color);
 }
 
-.site-brand__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
+.site-brand__avatar {
+  display: block;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1px solid var(--border-muted);
+  object-fit: cover;
   background: var(--surface-color);
-  color: var(--heading-color);
-  font-family: var(--font-serif);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  flex: 0 0 auto;
 }
 
 .site-brand__name {

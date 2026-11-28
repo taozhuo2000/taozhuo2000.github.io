@@ -27,7 +27,7 @@ repository               : "taozhuo2000/taozhuo2000.github.io"
 #               Additional customization can be done by editing /_includes/author-profile.html
 author:
   # Biographic information
-  avatar           : "avatar.svg"
+  avatar           : "avatar.jpg"
   name             : "Zhuo Tao"
   name_zh          : "陶卓"
   pronouns         : # example: "she/her"  

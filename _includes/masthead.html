@@ -15,7 +15,7 @@
   <div class="masthead__inner-wrap">
     <nav id="site-nav" class="site-navigation" aria-label="{% if current_lang == 'zh' %}主导航{% else %}Main navigation{% endif %}">
       <a class="site-brand" href="{{ home_url | relative_url }}" aria-label="{{ site_display_title }} — {{ brand_subtitle }}">
-        <span class="site-brand__mark" aria-hidden="true">ZT</span>
+        <img class="site-brand__avatar" src="{{ '/images/avatar.jpg' | relative_url }}" alt="" width="32" height="32" aria-hidden="true">
         <span class="site-brand__name">{{ site_display_title }}</span>
       </a>
 

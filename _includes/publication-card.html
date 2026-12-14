@@ -1,6 +1,6 @@
 {% assign card_lang = include.lang | default: page.lang | default: site.default_locale %}
 {% assign publication = include.post | default: post %}
-<article class="publication-card{% if publication.teaser %} publication-card--illustrated{% endif %}" data-filter-group="{{ publication.filter_group | default: 'all' }}">
+<article class="publication-card{% if publication.teaser %} publication-card--illustrated{% endif %}" data-filter-group="{{ publication.filter_group | default: 'all' }}"{% if include.reveal %} data-reveal{% endif %}>
   {% if publication.teaser %}
     <a class="publication-visual" href="{{ publication.url | relative_url }}" tabindex="-1" aria-hidden="true">
       <img class="img-static" src="{{ publication.teaser | relative_url }}" alt="" loading="lazy" decoding="async">

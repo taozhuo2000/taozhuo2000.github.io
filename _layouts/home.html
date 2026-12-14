@@ -4,9 +4,12 @@ layout: default
 {% assign home = site.data.home[page.lang] %}
 {% assign locale_prefix = '' %}
 {% if page.lang == 'zh' %}{% assign locale_prefix = '/zh' %}{% endif %}
+{% assign selected_publications = site.publications | where: "lang", page.lang | where: "selected", true | sort: "date" | reverse %}
+{% assign video_count = selected_publications | where: "filter_group", "video" | size %}
+{% assign vqa_count = selected_publications | where: "filter_group", "vqa" | size %}
 
 <main id="main" class="home-main">
-  <!-- Editorial Hero & Introduction inspired by torpedo2003.github.io -->
+  <!-- Hero -->
   <section class="home-hero-band" id="about-me" aria-labelledby="profile-name">
     <div class="home-container">
       <div class="home-hero">
@@ -14,7 +17,8 @@ layout: default
           <img src="{{ '/images/avatar.jpg' | relative_url }}" alt="{{ home.name }}" width="220" height="220" fetchpriority="high">
         </div>
         <div class="hero-copy">
-          <p class="eyebrow">{{ home.eyebrow }}</p>
+          {% assign eyebrow_parts = home.eyebrow | split: " · " %}
+          <p class="eyebrow">{% for part in eyebrow_parts %}{% unless forloop.first %}<span class="eyebrow__sep">·</span>{% endunless %}<span class="eyebrow__part">{{ part }}</span>{% endfor %}</p>
           <h1 id="profile-name">{{ home.name }} <span class="hero-other-name" lang="{% if page.lang == 'zh' %}en{% else %}zh{% endif %}">{{ home.other_name }}</span></h1>
           <p class="hero-role">{{ home.role }}</p>
           <div class="hero-actions" role="navigation" aria-label="{% if page.lang == 'zh' %}学术与联系方式{% else %}Academic profiles and contact{% endif %}">
@@ -47,28 +51,32 @@ layout: default
   <div class="home-container">
     <!-- About -->
     <section class="home-section about-section" id="about" aria-labelledby="about-heading">
-      <h2 class="section-title" id="about-heading">{{ home.about_title }}</h2>
-      <div class="about-body">
+      <div class="section-heading" data-reveal>
+        <h2 class="section-title" id="about-heading">{{ home.about_title }}</h2>
+      </div>
+      <div class="about-body" data-reveal>
         <p class="about-lead">{{ home.headline }} <em>{{ home.headline_accent }}</em></p>
-        <p>{{ home.bio }}</p>
-        <p class="about-affiliation">{{ home.affiliation }}</p>
+        <div class="about-text">
+          <p>{{ home.bio }}</p>
+          <p class="about-affiliation">{{ home.affiliation }}</p>
+        </div>
       </div>
     </section>
 
     <!-- News -->
     <section class="home-section news-section" id="news" aria-labelledby="news-heading">
-      <div class="section-heading">
+      <div class="section-heading" data-reveal>
         <h2 class="section-title" id="news-heading">{{ home.news_section_title }}</h2>
         <a class="text-link" href="{{ locale_prefix | append: '/news/' | relative_url }}">{{ home.news_link }} <span aria-hidden="true">→</span></a>
       </div>
-      <div class="news-surface">
+      <div class="news-surface" data-reveal>
         {% include news-list.html lang=page.lang limit=5 %}
       </div>
     </section>
 
     <!-- Selected Publications with topic filter pills -->
     <section class="home-section publications-section" id="publications" aria-labelledby="publications-heading">
-      <div class="section-heading section-heading--pubs">
+      <div class="section-heading section-heading--pubs" data-reveal>
         <div>
           <h2 class="section-title" id="publications-heading">{{ home.featured_title }}</h2>
           <p class="section-description">{{ home.work_description }}</p>
@@ -76,22 +84,21 @@ layout: default
         <a class="text-link" href="{{ locale_prefix | append: '/publications/' | relative_url }}">{{ home.all_publications }} <span aria-hidden="true">→</span></a>
       </div>
 
-      <div class="pub-filters" role="group" aria-label="{% if page.lang == 'zh' %}按研究主题筛选论文{% else %}Filter publications by topic{% endif %}">
-        <button type="button" class="pub-filter-btn is-active" data-filter="all" aria-pressed="true">{% if page.lang == 'zh' %}全部 (3){% else %}All (3){% endif %}</button>
-        <button type="button" class="pub-filter-btn" data-filter="video" aria-pressed="false">{% if page.lang == 'zh' %}视频时序定位 (2){% else %}Video Localization (2){% endif %}</button>
-        <button type="button" class="pub-filter-btn" data-filter="vqa" aria-pressed="false">{% if page.lang == 'zh' %}知识型视觉问答 (1){% else %}Knowledge-based VQA (1){% endif %}</button>
+      <div class="pub-filters" role="group" aria-label="{% if page.lang == 'zh' %}按研究主题筛选论文{% else %}Filter publications by topic{% endif %}" data-reveal>
+        <button type="button" class="pub-filter-btn is-active" data-filter="all" aria-pressed="true">{% if page.lang == 'zh' %}全部{% else %}All{% endif %} <span class="pub-filter-count">{{ selected_publications.size }}</span></button>
+        <button type="button" class="pub-filter-btn" data-filter="video" aria-pressed="false">{% if page.lang == 'zh' %}视频时序定位{% else %}Video Localization{% endif %} <span class="pub-filter-count">{{ video_count }}</span></button>
+        <button type="button" class="pub-filter-btn" data-filter="vqa" aria-pressed="false">{% if page.lang == 'zh' %}知识型视觉问答{% else %}Knowledge-based VQA{% endif %} <span class="pub-filter-count">{{ vqa_count }}</span></button>
       </div>
 
       <div class="selected-publications" id="home-publications-list">
-        {% assign selected_publications = site.publications | where: "lang", page.lang | where: "selected", true | sort: "date" | reverse %}
-        {% for post in selected_publications %}{% include publication-card.html post=post lang=page.lang %}{% endfor %}
+        {% for post in selected_publications %}{% include publication-card.html post=post lang=page.lang reveal=true %}{% endfor %}
       </div>
       <p class="author-note">{{ home.author_note }}</p>
     </section>
 
     <!-- Research Directions -->
     <section class="home-section research-section" id="research" aria-labelledby="research-heading">
-      <div class="section-heading">
+      <div class="section-heading" data-reveal>
         <div>
           <h2 class="section-title" id="research-heading">{{ home.research_title }}</h2>
           <p class="section-description">{{ home.research_description }}</p>
@@ -99,10 +106,12 @@ layout: default
       </div>
       <div class="research-directions">
         {% for direction in home.directions %}
-        <article class="research-direction">
+        <article class="research-direction" data-reveal>
+          <span class="research-direction__number" aria-hidden="true">{{ direction.number }}</span>
           <div class="research-direction__top">
-            <span class="research-direction__number" aria-hidden="true">{{ direction.number }}</span>
-            <span class="research-direction__label">{{ direction.label }}</span>
+            <span class="research-direction__icon">{% include home-icon.html name=direction.icon %}</span>
+            {% assign label_parts = direction.label | split: " / " %}
+            <span class="research-direction__label">{% for part in label_parts %}<span>{{ part }}</span>{% endfor %}</span>
           </div>
           <h3>{{ direction.title }}</h3>
           <p>{{ direction.description }}</p>
@@ -118,11 +127,11 @@ layout: default
 
     <!-- Education & Engineering Experience -->
     <section class="home-section background-section" id="background" aria-labelledby="background-heading">
-      <div class="section-heading">
+      <div class="section-heading" data-reveal>
         <h2 class="section-title" id="background-heading">{{ home.background_title }}</h2>
         <a class="text-link" href="{{ locale_prefix | append: '/cv/' | relative_url }}">{{ home.cv }} <span aria-hidden="true">→</span></a>
       </div>
-      <div class="education-list">
+      <div class="education-list" data-reveal>
         {% for item in home.education %}
         <article class="education-item">
           <div class="education-item__date">{{ item.dates }}</div>
@@ -135,7 +144,7 @@ layout: default
         {% endfor %}
       </div>
 
-      <article class="engineering-note">
+      <article class="engineering-note" data-reveal>
         <div class="engineering-note__main">
           <span class="engineering-note__tag">{{ home.project_label }}</span>
           <h3>{{ home.project_title }}</h3>
@@ -150,7 +159,7 @@ layout: default
 
     <!-- Notes & Writing -->
     <section class="home-section writing-section" id="writing" aria-labelledby="writing-heading">
-      <div class="section-heading">
+      <div class="section-heading" data-reveal>
         <div>
           <h2 class="section-title" id="writing-heading">{{ home.writing_title }}</h2>
           <p class="section-description">{{ home.writing_description }}</p>
@@ -160,7 +169,7 @@ layout: default
       <div class="writing-list">
         {% assign recent_posts = site.posts | where: "lang", page.lang %}
         {% for post in recent_posts limit: 3 %}
-        <article class="writing-item">
+        <article class="writing-item" data-reveal>
           <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %Y' }}</time>
           <div class="writing-item__body">
             <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
@@ -173,7 +182,7 @@ layout: default
     </section>
 
     <!-- Contact -->
-    <section class="contact-section" id="contact" aria-labelledby="contact-heading">
+    <section class="contact-section" id="contact" aria-labelledby="contact-heading" data-reveal>
       <div>
         <p class="eyebrow">{{ home.contact_eyebrow }}</p>
         <h2 id="contact-heading">{{ home.contact_title }}</h2>
@@ -191,24 +200,97 @@ layout: default
 
 <script>
   (function () {
+    var root = document.documentElement;
+
+    /* Topic filter for the featured publications. */
     var filterBar = document.querySelector('.pub-filters');
     var list = document.getElementById('home-publications-list');
-    if (!filterBar || !list) return;
-    var buttons = filterBar.querySelectorAll('.pub-filter-btn');
-    var cards = list.querySelectorAll('.publication-card');
-    buttons.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var group = btn.getAttribute('data-filter');
-        buttons.forEach(function (b) {
-          var active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', String(active));
-        });
-        cards.forEach(function (card) {
-          var match = group === 'all' || card.getAttribute('data-filter-group') === group;
-          card.hidden = !match;
+    if (filterBar && list) {
+      var buttons = filterBar.querySelectorAll('.pub-filter-btn');
+      var cards = list.querySelectorAll('.publication-card');
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var group = btn.getAttribute('data-filter');
+          buttons.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+          cards.forEach(function (card) {
+            var match = group === 'all' || card.getAttribute('data-filter-group') === group;
+            card.hidden = !match;
+          });
         });
       });
-    });
+    }
+
+    /* Blocks marked with data-reveal fade in once as they scroll into view. The document head adds
+       "reveal-ready" so they start hidden; without this observer everything is shown instead. */
+    var revealItems = document.querySelectorAll('[data-reveal]');
+    var motionOK = window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    var canReveal = revealItems.length > 0 && motionOK && 'IntersectionObserver' in window && root.classList.contains('reveal-ready');
+    if (canReveal) {
+      try {
+        var settle = function (el) {
+          el.removeAttribute('data-reveal');
+          el.classList.remove('is-revealing');
+          el.style.transitionDelay = '';
+        };
+        var revealObserver = new IntersectionObserver(function (entries) {
+          var order = 0;
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) { return; }
+            var el = entry.target;
+            var delay = order * 90;
+            order += 1;
+            revealObserver.unobserve(el);
+            el.style.transitionDelay = delay + 'ms';
+            el.classList.add('is-revealing');
+            window.setTimeout(function () { settle(el); }, delay + 900);
+          });
+        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+        revealItems.forEach(function (el) { revealObserver.observe(el); });
+        root.classList.add('reveal-active');
+      } catch (error) {
+        root.classList.remove('reveal-ready');
+      }
+    } else {
+      root.classList.remove('reveal-ready');
+    }
+
+    /* Mark the navigation entry of the section currently being read. */
+    var menu = document.getElementById('site-menu');
+    if (menu && 'IntersectionObserver' in window) {
+      var targets = {};
+      var targetCount = 0;
+      menu.querySelectorAll('a[href*="#"]').forEach(function (link) {
+        var id = link.getAttribute('href').split('#')[1];
+        if (id && document.getElementById(id)) {
+          targets[id] = link;
+          targetCount += 1;
+        }
+      });
+      if (targetCount > 0) {
+        var sections = document.querySelectorAll('main section[id]');
+        var inView = {};
+        var spy = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) { inView[entry.target.id] = entry.isIntersecting; });
+          var current = null;
+          sections.forEach(function (section) {
+            if (current === null && inView[section.id]) { current = section.id; }
+          });
+          Object.keys(targets).forEach(function (id) {
+            var active = id === current;
+            targets[id].parentNode.classList.toggle('is-current', active);
+            if (active) {
+              targets[id].setAttribute('aria-current', 'location');
+            } else {
+              targets[id].removeAttribute('aria-current');
+            }
+          });
+        }, { rootMargin: '-38% 0px -58% 0px' });
+        sections.forEach(function (section) { spy.observe(section); });
+      }
+    }
   }());
 </script>

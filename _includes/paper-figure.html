@@ -1,0 +1,18 @@
+{% comment %}
+  An original figure from a paper, with its caption. The page shows the WebP copy made by
+  scripts/build-figures.sh, or the PNG itself if there is no copy; the link opens the full-size PNG.
+  "width" and "height" are the PNG's own size in pixels; one under 950 pixels wide is shown smaller,
+  because it would look soft across the whole column. The caption may use inline Markdown.
+
+  {% include paper-figure.html src="/images/papers/cotel/intro.png" width="2105" height="2044"
+     number="1" alt="What the figure shows" caption="The caption under it." %}
+{% endcomment %}
+{% assign figure_copy = include.src | replace: '.png', '.webp' %}
+{% assign figure_file = site.static_files | where: "path", figure_copy | first %}
+{% unless figure_file %}{% assign figure_copy = include.src %}{% endunless %}
+{% assign figure_lang = page.lang | default: site.default_locale %}
+{% assign figure_width = include.width | plus: 0 %}
+<figure class="paper-figure{% if figure_width < 950 %} paper-figure--small{% endif %}" style="--figure-ratio: calc({{ include.width }} / {{ include.height }})">
+<a class="paper-figure__zoom" href="{{ include.src | relative_url }}"><img src="{{ figure_copy | relative_url }}" alt="{{ include.alt | escape }}" width="{{ include.width }}" height="{{ include.height }}" loading="lazy" decoding="async"><span class="screen-reader-text">{% if figure_lang == 'zh' %}（查看原图）{% else %} (view full size){% endif %}</span></a>
+<figcaption><strong class="paper-figure__label">{% if figure_lang == 'zh' %}图 {{ include.number }}{% else %}Figure {{ include.number }}{% endif %}</strong> {{ include.caption | markdownify | remove: '<p>' | remove: '</p>' | strip }}</figcaption>
+</figure>

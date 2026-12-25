@@ -1,0 +1,16 @@
+{% comment %}
+  A title. In Chinese, a hyphenated name such as DQR-DETR is kept on one line. Words over 16
+  characters may still break, so that they fit a narrow screen.
+  {% include title.html text=page.title lang="zh" %}
+{% endcomment %}
+{%- assign plain_title = true -%}
+{%- if include.text contains '<' -%}{%- assign plain_title = false -%}{%- endif -%}
+{%- if include.lang == 'zh' and plain_title -%}
+  {%- assign title_words = include.text | split: ' ' -%}
+  {%- for word in title_words -%}
+    {%- unless forloop.first -%}{{ ' ' }}{%- endunless -%}
+    {%- if word contains '-' and word.size <= 16 -%}<span class="nowrap">{{ word }}</span>{%- else -%}{{ word }}{%- endif -%}
+  {%- endfor -%}
+{%- else -%}
+  {{ include.text }}
+{%- endif -%}

@@ -1,33 +1,29 @@
+{% comment %}
+  One paper: a figure from it beside its details. "card_image" is the part of a figure cut out for this
+  row (see scripts/build-figures.sh) and "card_image_size" its size; without it the row shows "teaser".
+{% endcomment %}
 {% assign card_lang = include.lang | default: page.lang | default: site.default_locale %}
 {% assign publication = include.post | default: post %}
-<article class="publication-card{% if publication.teaser %} publication-card--illustrated{% endif %}" data-filter-group="{{ publication.filter_group | default: 'all' }}"{% if include.reveal %} data-reveal{% endif %}>
-  {% if publication.teaser %}
+{% assign card_image = publication.card_image | default: publication.teaser %}
+{% assign card_size = publication.card_image_size | default: "16x10" | split: "x" %}
+<article class="publication-card{% if card_image %} publication-card--illustrated{% endif %}" data-filter-group="{{ publication.filter_group | default: 'all' }}"{% if include.reveal %} data-reveal{% endif %}>
+  {% if card_image %}
     <a class="publication-visual" href="{{ publication.url | relative_url }}" tabindex="-1" aria-hidden="true">
-      <img class="img-static" src="{{ publication.teaser | relative_url }}" alt="" loading="lazy" decoding="async">
-      {% if publication.teaser_hover %}
-        <img class="img-hover" src="{{ publication.teaser_hover | relative_url }}" alt="" loading="lazy" decoding="async">
-      {% endif %}
-      <span class="venue-tag">{{ publication.venue_short | default: publication.venue }} {{ publication.date | date: "%Y" }}</span>
+      <img src="{{ card_image | relative_url }}" alt="" width="{{ card_size[0] }}" height="{{ card_size[1] }}" loading="lazy" decoding="async">
     </a>
   {% endif %}
   <div class="publication-content">
-    <div class="publication-meta">
-      <span class="publication-venue-name" title="{{ publication.venue | escape }}">{{ publication.venue }}, {{ publication.date | date: "%Y" }}</span>
-      {% if publication.first_author %}
-        <span class="publication-contribution">{% if card_lang == 'zh' %}第一作者{% else %}First Author{% endif %}</span>
-      {% elsif publication.equal_contribution %}
-        <span class="publication-contribution">{% if card_lang == 'zh' %}共同一作{% else %}Equal Contribution{% endif %}</span>
-      {% endif %}
-      {% if publication.method %}<span class="publication-method-pill">{{ publication.method }}</span>{% endif %}
-    </div>
+    <p class="publication-meta">
+      {% if publication.method %}<span class="publication-method">{{ publication.method }}</span> · {% endif %}<em>{{ publication.venue }}</em>, {{ publication.date | date: "%Y" }}{% if publication.first_author %} · <span class="publication-role">{% if card_lang == 'zh' %}第一作者{% else %}First author{% endif %}</span>{% elsif publication.equal_contribution %} · <span class="publication-role">{% if card_lang == 'zh' %}共同一作{% else %}Equal contribution{% endif %}</span>{% endif %}
+    </p>
     <h3 class="publication-title"><a href="{{ publication.url | relative_url }}">{{ publication.title }}</a></h3>
     {% if publication.authors %}<p class="publication-authors">{{ publication.authors }}</p>{% endif %}
     {% if publication.summary %}<div class="publication-summary">{{ publication.summary | markdownify }}</div>{% endif %}
     <div class="publication-links">
-      <a class="publication-link-primary" href="{{ publication.url | relative_url }}">{% if card_lang == 'zh' %}项目主页{% else %}Project Page{% endif %}</a>
+      <a href="{{ publication.url | relative_url }}">{% if card_lang == 'zh' %}项目主页{% else %}Project page{% endif %}</a>
       {% if publication.paperurl %}<a href="{{ publication.paperurl }}" target="_blank" rel="noopener">{% if card_lang == 'zh' %}论文{% else %}Paper{% endif %}</a>{% endif %}
       {% if publication.codeurl %}<a href="{{ publication.codeurl }}" target="_blank" rel="noopener">{% if card_lang == 'zh' %}代码{% else %}Code{% endif %}</a>{% endif %}
-      {% if publication.blogurl %}<a href="{{ publication.blogurl | relative_url }}">{% if card_lang == 'zh' %}论文导读{% else %}Research Note{% endif %}</a>{% endif %}
+      {% if publication.blogurl %}<a href="{{ publication.blogurl | relative_url }}">{% if card_lang == 'zh' %}论文导读{% else %}Research note{% endif %}</a>{% endif %}
       {% if publication.doiurl and publication.doiurl != publication.paperurl %}<a href="{{ publication.doiurl }}" target="_blank" rel="noopener">DOI</a>{% endif %}
       {% if publication.dblpurl %}<a href="{{ publication.dblpurl }}" target="_blank" rel="noopener">DBLP</a>{% endif %}
     </div>

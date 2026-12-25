@@ -283,7 +283,7 @@ zh: &DEFAULT_ZH
   toc_label                  : "本页内容"
   ext_link_label             : "直接链接"
   less_than                  : "少于"
-  minute_read                : "分钟阅读时长"
+  minute_read                : "分钟阅读"
   share_on_label             : "分享到"
   meta_label                 :
   tags_label                 : "标签："

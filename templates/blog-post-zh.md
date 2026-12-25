@@ -10,6 +10,12 @@ categories:
 tags:
   - llm
   - agents
+# 博客卡片上的论文插图，没有可以删掉这四行
+header:
+  teaser: /images/papers/your-paper/card-post.webp
+teaser_alt: "插图内容的一句话描述"
+teaser_size: "880x440"
+toc: true
 ---
 
 在这里撰写文章的中文版本。
@@ -21,6 +27,9 @@ tags:
 ## 记录
 
 记录主要思路、实验过程、代码片段或经验教训。
+
+{% include paper-figure.html src="/images/papers/your-paper/figure.png" width="2000" height="1000"
+   number="1" alt="插图内容的描述" caption="插图下方的图注。" %}
 
 ## 总结
 

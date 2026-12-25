@@ -9,29 +9,29 @@ excerpt: "A visual introduction to COTEL, which lets frame-level saliency and se
 categories: [Research Notes]
 tags: [natural language video localization, point supervision, temporal consistency, multimodal alignment]
 header:
-  teaser: /images/blog/cotel-overview-en.svg
-teaser_alt: "Conceptual overview of COTEL with mutually guiding frame-level and segment-level temporal consistency branches"
+  teaser: /images/papers/cotel/card-post.webp
+teaser_alt: "Figure from the COTEL paper: for the query “Person opens up the window.”, full supervision marks 7.5s to 17.2s, while point supervision marks only 16.1s"
+teaser_size: "880x442"
 toc: true
 toc_sticky: true
 ---
 
-Temporal boundary annotation is expensive. For every sentence–video pair, an annotator must watch the video and mark both the start and end of the described event. Point-supervised natural language video localization asks whether a much weaker signal—a single annotated frame inside the target moment—can still support accurate boundary prediction.
+Temporal boundary annotation is expensive. For every sentence–video pair, an annotator must watch the video and mark both the start and end of the described event. Point-supervised natural language video localization asks whether a much weaker signal—a single annotated frame inside the target moment (Figure 1a)—can still support accurate boundary prediction.
 
 Our paper **COTEL** approaches this problem by connecting two related views of time: frame-level saliency and segment-level moment localization. Each view is incomplete on its own, but their temporal predictions should agree. COTEL turns that agreement into a learning signal.
 
-![Conceptual overview of COTEL](/images/blog/cotel-overview-en.svg)
-
-*An original conceptual illustration. The two prediction paths exchange masks through cross-consistency guidance; the contrastive objective strengthens video–text alignment.*
+{% include paper-figure.html src="/images/papers/cotel/intro.png" width="2105" height="2044"
+   number="1" alt="Three stacked panels: video frames for the query “Person opens up the window” with a blue dashed box from 7.5s to 17.2s and a green line at 16.1s; a P-MIL model whose training and testing stages are linked by an arrow marked “Inconsistent”; and a frame saliency curve under the target moment."
+   caption="(a) Point supervision marks one frame instead of both boundaries, and (b) earlier P-MIL (proposal-based multi-instance learning) methods train on coarse proposals but must score fine-grained ones at test time. (c) COTEL starts from the observation that high-saliency frames roughly coincide with the target moment." %}
 
 ## Paper information
 
-**Title:** [Collaborative Temporal Consistency Learning for Point-supervised Natural Language Video Localization](https://link.springer.com/article/10.1007/s11263-026-02777-4)
-
-**Authors:** **Zhuo Tao**, Liang Li, Qi Chen, Yunbin Tu, Zheng-Jun Zha, Amin Beheshti, Qingming Huang, Yuankai Qi, and Ming-Hsuan Yang
-
-**Venue:** *International Journal of Computer Vision (IJCV)*, 2026
-
-**Links:** [Paper](https://link.springer.com/article/10.1007/s11263-026-02777-4) · [DOI](https://doi.org/10.1007/s11263-026-02777-4)
+- **Title:** [Collaborative Temporal Consistency Learning for Point-supervised Natural Language Video Localization](https://link.springer.com/article/10.1007/s11263-026-02777-4)
+- **Authors:** **Zhuo Tao**, Liang Li, Qi Chen, Yunbin Tu, Zheng-Jun Zha, Amin Beheshti, Qingming Huang, Yuankai Qi, and Ming-Hsuan Yang
+- **Venue:** *International Journal of Computer Vision (IJCV)*, 2026
+- **Links:** [Paper](https://link.springer.com/article/10.1007/s11263-026-02777-4) · [DOI](https://doi.org/10.1007/s11263-026-02777-4)
+- **Figures:** All figures here come from the paper. Click one to see the original.
+{: .paper-facts}
 
 ## From interval supervision to point supervision
 
@@ -39,18 +39,26 @@ Natural language video localization takes a video and a sentence as input and pr
 
 The annotation is cheaper, but it creates a mismatch:
 
-- during training, the model sees one coarse point;
+- during training, the model sees one annotated point;
 - during inference, it must recover two precise boundaries.
 
 Existing point-supervised approaches can treat proposals containing the annotation point as positive and other proposals as negative. Yet a proposal that contains the point may still be much wider than the true event. The resulting coarse training signal does not directly explain where the event starts or ends, making fine-grained video–language alignment difficult.
 
 ## Core observation: two temporal views should agree
 
-COTEL begins with a simple observation. A frame-level saliency model estimates which individual frames are relevant to the sentence. A segment-level localization model scores candidate temporal proposals. Although they operate at different granularities, the high-saliency frames and high-scoring proposals should overlap in time.
+COTEL begins with a simple observation. A frame-level saliency model estimates which individual frames are relevant to the sentence. A segment-level localization model scores candidate temporal proposals. Although they operate at different granularities, the high-saliency frames and high-scoring proposals should overlap in time. Figure 2 is a measurement from the paper on Charades-STA: the horizontal axis is how well a proposal overlaps the ground truth, and the vertical axis is how much higher the frame saliency is inside the proposal than outside it.
+
+{% include paper-figure.html src="/images/papers/cotel/correspondence.png" width="1679" height="1305"
+   number="2" alt="Line chart of inside-minus-outside saliency score against IoU from 0 to 1, with 20 blue mean points running from just above −0.2 to just below 0.4, standard deviation bars, a light blue band, and a red dashed regression line."
+   caption="On Charades-STA, the higher a proposal's IoU with the ground truth, the more the saliency inside it tends to exceed that outside (PCC = 0.45). The mean levels off above an IoU of about 0.6, and the standard deviation is large throughout." %}
 
 This relationship creates supervision that is not explicitly present in the single annotated point. If frame-level evidence identifies a compact relevant region, it can help refine the segment branch. If the segment branch finds a semantically coherent proposal, it can help correct noisy frame scores.
 
-COTEL therefore learns the two paths collaboratively rather than optimizing them as isolated predictions.
+COTEL therefore learns the two paths collaboratively rather than optimizing them as isolated predictions. Figure 3 shows the full framework from the paper; the sections below go through its parts.
+
+{% include paper-figure.html src="/images/papers/cotel/architecture.png" width="2200" height="1271"
+   number="3" alt="Block diagram of COTEL: the top row runs from video and text encoders through fusion, two stacked temporal consistency modules, and cross-consistency guidance to the Soft CE and HCAL losses, and the bottom row shows the inside of SCG, FCG, and HCAL."
+   caption="(a) The frame-level (green) and segment-level (yellow) branches each produce scores, then guide each other through masks: (b) segment scores guide the frame branch, and (c) frame scores guide the segment branch. (d) HCAL is the contrastive loss on the segment branch." %}
 
 ## Frame-level temporal consistency learning
 
@@ -94,6 +102,12 @@ The hierarchy matters because temporal localization requires both local discrimi
 The journal version evaluates COTEL on three widely used benchmarks: **Charades-STA, TACoS, and ActivityNet Captions**. The paper reports favorable performance against state-of-the-art approaches under point supervision.
 
 That wording is deliberate. The result supports the effectiveness of collaborative temporal consistency on the evaluated datasets; it should not be expanded into a claim that one point always recovers perfect boundaries or that the method is best under every metric and configuration.
+
+Figure 4 shows four localization examples on Charades-STA.
+
+{% include paper-figure.html src="/images/papers/cotel/qualitative.png" width="2200" height="1645"
+   number="4" alt="Two-by-two grid of examples about opening cabinets, opening a door, running to a door, and closing a laptop while sitting on a bed, each with video frames, time bars for GT, ViGA, D3G, and Ours, and a blue frame score curve over time."
+   caption="In all four Charades-STA examples, COTEL (Ours) comes closer to the ground truth (GT) than ViGA and D3G do, but its interval ends late each time. The frame scores plotted below also stay high past the end of GT." %}
 
 The official journal abstract says that the source code **will be released**. This article therefore does not claim that a public implementation is currently available.
 

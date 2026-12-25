@@ -9,29 +9,29 @@ excerpt: "图解 COTEL：在点监督条件下，让帧级显著性与片段级�
 categories: [科研笔记]
 tags: [自然语言视频定位, 点监督, 时间一致性, 多模态对齐]
 header:
-  teaser: /images/blog/cotel-overview-zh.svg
-teaser_alt: "COTEL 概念图：帧级与片段级时间一致性分支通过双向引导协同学习"
+  teaser: /images/papers/cotel/card-post.webp
+teaser_alt: "COTEL 论文插图：查询“Person opens up the window.”的完整监督标注为 7.5 到 17.2 秒，点监督只标注 16.1 秒这一个时间点"
+teaser_size: "880x442"
 toc: true
 toc_sticky: true
 ---
 
-时间边界标注的成本很高。对于每一个视频—句子样本，标注者都需要观看视频，并指出事件准确的开始和结束时间。点监督自然语言视频定位尝试使用更弱的信号：只标出目标事件内部的一帧，模型能否仍然学会预测完整边界？
+时间边界标注的成本很高。对于每一个视频—句子样本，标注者都需要观看视频，并指出事件准确的开始和结束时间。点监督自然语言视频定位尝试使用更弱的信号：只标出目标事件内部的一帧（图 1a），模型能否仍然学会预测完整边界？
 
 我们的工作 **COTEL** 从两个相互关联的时间视角出发：帧级显著性和片段级时刻定位。每个视角单独看都不完整，但它们对“哪一段时间与句子相关”的判断应该保持一致。COTEL 将这种一致性转化成额外的学习信号。
 
-![COTEL 概念流程图](/images/blog/cotel-overview-zh.svg)
-
-*这是一张原创概念图。两条预测路径通过交叉一致性引导交换掩码，层次化对比目标进一步加强视频—文本对齐。*
+{% include paper-figure.html src="/images/papers/cotel/intro.png" width="2105" height="2044"
+   number="1" alt="上中下三部分：查询“Person opens up the window”对应的一排视频帧，蓝色虚线框标出 7.5 到 17.2 秒，绿线标出 16.1 秒；P-MIL 模型的训练与测试两个阶段，由标有“Inconsistent”的箭头相连；目标区间及其下方的帧显著性曲线。"
+   caption="(a) 点监督只标一帧，不标边界；(b) 已有的 P-MIL（基于候选片段的多示例学习）方法用粗粒度候选训练，测试时却要给细粒度候选打分；(c) 高显著性帧与目标区间大体重合，这是 COTEL 的出发点。" %}
 
 ## 论文信息
 
-**题目：** [Collaborative Temporal Consistency Learning for Point-supervised Natural Language Video Localization](https://link.springer.com/article/10.1007/s11263-026-02777-4)
-
-**作者：** **Zhuo Tao（陶卓）**、Liang Li、Qi Chen、Yunbin Tu、Zheng-Jun Zha、Amin Beheshti、Qingming Huang、Yuankai Qi、Ming-Hsuan Yang
-
-**发表：** *International Journal of Computer Vision (IJCV)*，2026
-
-**链接：** [Paper](https://link.springer.com/article/10.1007/s11263-026-02777-4) · [DOI](https://doi.org/10.1007/s11263-026-02777-4)
+- **题目：** [Collaborative Temporal Consistency Learning for Point-supervised Natural Language Video Localization](https://link.springer.com/article/10.1007/s11263-026-02777-4)
+- **作者：** **Zhuo Tao（陶卓）**、Liang Li、Qi Chen、Yunbin Tu、Zheng-Jun Zha、Amin Beheshti、Qingming Huang、Yuankai Qi、Ming-Hsuan Yang
+- **发表：** *International Journal of Computer Vision (IJCV)*，2026
+- **链接：** [Paper](https://link.springer.com/article/10.1007/s11263-026-02777-4) · [DOI](https://doi.org/10.1007/s11263-026-02777-4)
+- **图片：** 文中插图均取自论文原文，点击可查看原图。
+{: .paper-facts}
 
 ## 从区间监督到点监督
 
@@ -39,18 +39,26 @@ toc_sticky: true
 
 标注成本降低了，但训练与测试之间出现了明显的不一致：
 
-- 训练时，模型只看到一个粗粒度的点；
+- 训练时，模型只看到一个标注点；
 - 推理时，模型却必须恢复两个精确边界。
 
 一种常见做法是把包含标注点的候选片段当作正样本，不包含该点的候选当作负样本。然而，同一个点可能被许多不同长度的片段覆盖，其中相当一部分远宽于真实事件。这样的粗粒度训练信号并不能直接说明事件从哪里开始、在哪里结束，因此视频与语言的细粒度对齐仍然困难。
 
 ## 核心观察：两种时间视角应该一致
 
-COTEL 建立在一个直观观察上。帧级显著性模型判断每一帧与句子的相关程度，片段级定位模型则为候选时间区间打分。两者粒度不同，但高显著性帧与高分候选片段在时间上理应具有较强重合。
+COTEL 建立在一个直观观察上。帧级显著性模型判断每一帧与句子的相关程度，片段级定位模型则为候选时间区间打分。两者粒度不同，但高显著性帧与高分候选片段在时间上理应具有较强重合。图 2 是论文在 Charades-STA 上的统计：横轴是候选片段与真实区间的重合度，纵轴是片段内的帧级显著性比片段外高出多少。
+
+{% include paper-figure.html src="/images/papers/cotel/correspondence.png" width="1679" height="1305"
+   number="2" alt="折线图，横轴为 0 到 1 的 IoU，纵轴为片段内减去片段外的显著性分数；20 个蓝色均值点从略高于 −0.2 升到略低于 0.4，带标准差误差棒和浅蓝色阴影，另有一条红色虚线表示回归线。"
+   caption="Charades-STA 上，候选片段与真实区间的 IoU 越高，这个差值总体越大（PCC = 0.45）；IoU 超过约 0.6 后均值趋于平缓，标准差始终较大。" %}
 
 这层关系提供了单个标注点没有直接给出的监督：如果帧级证据指出了一个紧凑的相关区域，它可以帮助片段分支调整边界；如果片段分支找到了语义完整的候选区间，它又可以帮助修正噪声较大的帧级分数。
 
-因此，COTEL 不把两条路径当作相互独立的预测任务，而是让它们协同学习。
+因此，COTEL 不把两条路径当作相互独立的预测任务，而是让它们协同学习。图 3 是论文中的整体框架，后面几节依次介绍各个模块。
+
+{% include paper-figure.html src="/images/papers/cotel/architecture.png" width="2200" height="1271"
+   number="3" alt="COTEL 框架图：上半部分从左到右是视频和文本的编码与融合、上下并列的两个时间一致性学习模块、交叉一致性引导，以及 Soft CE 和 HCAL 两个损失；下半部分是 SCG、FCG 和 HCAL 的内部细节。"
+   caption="(a) 帧级（绿）与片段级（黄）分支各自打分，再用掩码相互引导：(b) 片段分数引导帧级分支，(c) 帧分数引导片段级分支；(d) HCAL 是片段级分支的对比损失。" %}
 
 ## 帧级时间一致性学习
 
@@ -94,6 +102,12 @@ COTEL 通过两个互补机制，让两条路径相互指导。
 期刊版本在三个常用基准上评估了 COTEL：**Charades-STA、TACoS 和 ActivityNet Captions**。论文报告了在点监督设定下相较当时先进方法具有竞争力的表现。
 
 这里刻意使用“具有竞争力”而不是扩大为“所有指标都排名第一”。实验支持的结论是：协同时间一致性在所测试数据集上有效；它并不能证明只标一个点就总能恢复完美边界，也不能代表所有指标和配置下都优于其他方法。
+
+图 4 是 Charades-STA 上的四个定位例子。
+
+{% include paper-figure.html src="/images/papers/cotel/qualitative.png" width="2200" height="1645"
+   number="4" alt="两行两列共四组示例，查询分别是打开上方橱柜、开门、跑向门口和坐在床上合上笔记本电脑；每组从上到下依次是一排视频帧，GT、ViGA、D3G 和 Ours 的时间区间条，以及一条蓝色的逐帧分数曲线。"
+   caption="四个 Charades-STA 例子中，COTEL（Ours）都比 ViGA 和 D3G 更接近真实区间（GT），但结束时间都偏晚；下方的逐帧分数在 GT 结束后也仍然较高。" %}
 
 期刊官方摘要目前写的是源代码 **will be released**，因此本文不会声称 COTEL 代码已经公开。
 

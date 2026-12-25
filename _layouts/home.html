@@ -9,51 +9,29 @@ layout: default
 {% assign vqa_count = selected_publications | where: "filter_group", "vqa" | size %}
 
 <main id="main" class="home-main">
-  <!-- Hero -->
-  <section class="home-hero-band" id="about-me" aria-labelledby="profile-name">
-    <div class="home-container">
-      <div class="home-hero">
-        <div class="hero-portrait">
-          <img src="{{ '/images/avatar.jpg' | relative_url }}" alt="{{ home.name }}" width="220" height="220" fetchpriority="high">
-        </div>
-        <div class="hero-copy">
-          {% assign eyebrow_parts = home.eyebrow | split: " · " %}
-          <p class="eyebrow">{% for part in eyebrow_parts %}{% unless forloop.first %}<span class="eyebrow__sep">·</span>{% endunless %}<span class="eyebrow__part">{{ part }}</span>{% endfor %}</p>
-          <h1 id="profile-name">{{ home.name }} <span class="hero-other-name" lang="{% if page.lang == 'zh' %}en{% else %}zh{% endif %}">{{ home.other_name }}</span></h1>
-          <p class="hero-role">{{ home.role }}</p>
-          <div class="hero-actions" role="navigation" aria-label="{% if page.lang == 'zh' %}学术与联系方式{% else %}Academic profiles and contact{% endif %}">
-            <a class="hero-pill hero-pill--primary" href="mailto:{{ site.author.email }}">
-              <i class="fas fa-envelope" aria-hidden="true"></i>
-              <span>{{ site.author.email }}</span>
-            </a>
-            <a class="hero-pill" href="{{ site.author.googlescholar }}" target="_blank" rel="noopener">
-              <i class="ai ai-google-scholar" aria-hidden="true"></i>
-              <span>Google Scholar</span>
-            </a>
-            <a class="hero-pill" href="https://github.com/{{ site.author.github }}" target="_blank" rel="noopener">
-              <i class="fab fa-github" aria-hidden="true"></i>
-              <span>GitHub</span>
-            </a>
-            <a class="hero-pill" href="{{ site.author.orcid }}" target="_blank" rel="noopener">
-              <i class="ai ai-orcid" aria-hidden="true"></i>
-              <span>ORCID</span>
-            </a>
-            <a class="hero-pill" href="{{ locale_prefix | append: '/cv/' | relative_url }}">
-              <i class="fas fa-file-lines" aria-hidden="true"></i>
-              <span>{{ home.cv }}</span>
-            </a>
-          </div>
+  <div class="home-container">
+    <!-- Hero -->
+    <section class="home-hero" id="about-me" aria-labelledby="profile-name">
+      <div class="hero-portrait">
+        <img src="{{ '/images/avatar.jpg' | relative_url }}" alt="{{ home.name }}" width="232" height="232" fetchpriority="high">
+      </div>
+      <div class="hero-copy">
+        <h1 id="profile-name">{{ home.name }} <span class="hero-other-name" lang="{% if page.lang == 'zh' %}en{% else %}zh{% endif %}">{{ home.other_name }}</span></h1>
+        <p class="hero-role">{{ home.role }}</p>
+        <p class="hero-topics">{{ home.topics }}</p>
+        <div class="hero-links" role="navigation" aria-label="{% if page.lang == 'zh' %}学术与联系方式{% else %}Academic profiles and contact{% endif %}">
+          <a href="mailto:{{ site.author.email }}">{{ site.author.email }}</a>
+          <a href="{{ site.author.googlescholar }}" target="_blank" rel="noopener">Google Scholar</a>
+          <a href="https://github.com/{{ site.author.github }}" target="_blank" rel="noopener">GitHub</a>
+          <a href="{{ site.author.orcid }}" target="_blank" rel="noopener">ORCID</a>
+          <a href="{{ locale_prefix | append: '/cv/' | relative_url }}">{{ home.cv }}</a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <div class="home-container">
     <!-- About -->
     <section class="home-section about-section" id="about" aria-labelledby="about-heading">
-      <div class="section-heading" data-reveal>
-        <h2 class="section-title" id="about-heading">{{ home.about_title }}</h2>
-      </div>
+      <h2 class="screen-reader-text" id="about-heading">{{ home.about_title }}</h2>
       <div class="about-body" data-reveal>
         <p class="about-lead">{{ home.headline }} <em>{{ home.headline_accent }}</em></p>
         <div class="about-text">
@@ -69,14 +47,14 @@ layout: default
         <h2 class="section-title" id="news-heading">{{ home.news_section_title }}</h2>
         <a class="text-link" href="{{ locale_prefix | append: '/news/' | relative_url }}">{{ home.news_link }} <span aria-hidden="true">→</span></a>
       </div>
-      <div class="news-surface" data-reveal>
+      <div data-reveal>
         {% include news-list.html lang=page.lang limit=5 %}
       </div>
     </section>
 
     <!-- Selected Publications with topic filter pills -->
     <section class="home-section publications-section" id="publications" aria-labelledby="publications-heading">
-      <div class="section-heading section-heading--pubs" data-reveal>
+      <div class="section-heading" data-reveal>
         <div>
           <h2 class="section-title" id="publications-heading">{{ home.featured_title }}</h2>
           <p class="section-description">{{ home.work_description }}</p>
@@ -84,11 +62,14 @@ layout: default
         <a class="text-link" href="{{ locale_prefix | append: '/publications/' | relative_url }}">{{ home.all_publications }} <span aria-hidden="true">→</span></a>
       </div>
 
+      {% comment %} Topic filters only help once the list is long enough to need them. {% endcomment %}
+      {% if selected_publications.size > 6 %}
       <div class="pub-filters" role="group" aria-label="{% if page.lang == 'zh' %}按研究主题筛选论文{% else %}Filter publications by topic{% endif %}" data-reveal>
         <button type="button" class="pub-filter-btn is-active" data-filter="all" aria-pressed="true">{% if page.lang == 'zh' %}全部{% else %}All{% endif %} <span class="pub-filter-count">{{ selected_publications.size }}</span></button>
         <button type="button" class="pub-filter-btn" data-filter="video" aria-pressed="false">{% if page.lang == 'zh' %}视频时序定位{% else %}Video Localization{% endif %} <span class="pub-filter-count">{{ video_count }}</span></button>
         <button type="button" class="pub-filter-btn" data-filter="vqa" aria-pressed="false">{% if page.lang == 'zh' %}知识型视觉问答{% else %}Knowledge-based VQA{% endif %} <span class="pub-filter-count">{{ vqa_count }}</span></button>
       </div>
+      {% endif %}
 
       <div class="selected-publications" id="home-publications-list">
         {% for post in selected_publications %}{% include publication-card.html post=post lang=page.lang reveal=true %}{% endfor %}
@@ -107,19 +88,13 @@ layout: default
       <div class="research-directions">
         {% for direction in home.directions %}
         <article class="research-direction" data-reveal>
-          <span class="research-direction__number" aria-hidden="true">{{ direction.number }}</span>
-          <div class="research-direction__top">
-            <span class="research-direction__icon">{% include home-icon.html name=direction.icon %}</span>
-            {% assign label_parts = direction.label | split: " / " %}
-            <span class="research-direction__label">{% for part in label_parts %}<span>{{ part }}</span>{% endfor %}</span>
-          </div>
+          <p class="research-direction__label">{{ direction.label }}</p>
           <h3>{{ direction.title }}</h3>
-          <p>{{ direction.description }}</p>
-          {% if direction.url %}
-            <a class="research-direction__evidence" href="{{ direction.url | relative_url }}">{{ direction.evidence }} <span aria-hidden="true">→</span></a>
-          {% else %}
-            <span class="research-direction__evidence research-direction__evidence--interest">{{ direction.evidence }}</span>
-          {% endif %}
+          <p class="research-direction__text">{{ direction.description }}</p>
+          <p class="research-direction__papers">
+            {% for paper in direction.papers %}<a href="{{ paper.url | relative_url }}">{{ paper.name }} <span>{{ paper.venue }}</span></a>{% endfor %}
+            {% if direction.status %}<span>{{ direction.status }}</span>{% endif %}
+          </p>
         </article>
         {% endfor %}
       </div>
@@ -145,14 +120,11 @@ layout: default
       </div>
 
       <article class="engineering-note" data-reveal>
-        <div class="engineering-note__main">
-          <span class="engineering-note__tag">{{ home.project_label }}</span>
+        <p class="engineering-note__date">{{ home.project_date }}</p>
+        <div class="engineering-note__body">
+          <p>{{ home.project_label }}</p>
           <h3>{{ home.project_title }}</h3>
           <p>{{ home.project_description }}</p>
-        </div>
-        <div class="engineering-note__aside">
-          <span class="engineering-note__date">{{ home.project_date }}</span>
-          <a class="text-link" href="{{ locale_prefix | append: '/cv/' | relative_url }}">{{ home.project_link }} <span aria-hidden="true">→</span></a>
         </div>
       </article>
     </section>
@@ -168,31 +140,21 @@ layout: default
       </div>
       <div class="writing-list">
         {% assign recent_posts = site.posts | where: "lang", page.lang %}
-        {% for post in recent_posts limit: 3 %}
-        <article class="writing-item" data-reveal>
-          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %Y' }}</time>
-          <div class="writing-item__body">
-            <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
-            <p>{{ post.excerpt | markdownify | strip_html }}</p>
-          </div>
-          <span class="writing-item__arrow" aria-hidden="true">→</span>
-        </article>
-        {% endfor %}
+        {% for post in recent_posts limit: 3 %}{% include blog-card.html post=post lang=page.lang class="writing-item" reveal=true %}{% endfor %}
       </div>
     </section>
 
     <!-- Contact -->
     <section class="contact-section" id="contact" aria-labelledby="contact-heading" data-reveal>
       <div>
-        <p class="eyebrow">{{ home.contact_eyebrow }}</p>
         <h2 id="contact-heading">{{ home.contact_title }}</h2>
         <p class="contact-desc">{{ home.contact_description }}</p>
       </div>
-      <a class="contact-email" href="mailto:{{ site.author.email }}">{{ site.author.email }} <span aria-hidden="true">↗</span></a>
+      <a class="contact-email" href="mailto:{{ site.author.email }}">{{ site.author.email }}</a>
     </section>
 
     <div class="home-bottom">
-      <span>BEIJING, CHINA · 北京</span>
+      <span>{% if page.lang == 'zh' %}中国 · 北京{% else %}Beijing, China{% endif %}</span>
       <a href="#about-me">{{ home.back_to_top }}</a>
     </div>
   </div>
@@ -241,14 +203,14 @@ layout: default
           entries.forEach(function (entry) {
             if (!entry.isIntersecting) { return; }
             var el = entry.target;
-            var delay = order * 90;
+            var delay = order * 60;
             order += 1;
             revealObserver.unobserve(el);
             el.style.transitionDelay = delay + 'ms';
             el.classList.add('is-revealing');
-            window.setTimeout(function () { settle(el); }, delay + 900);
+            window.setTimeout(function () { settle(el); }, delay + 600);
           });
-        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+        }, { rootMargin: '0px 0px 10% 0px', threshold: 0 });
         revealItems.forEach(function (el) { revealObserver.observe(el); });
         root.classList.add('reveal-active');
       } catch (error) {

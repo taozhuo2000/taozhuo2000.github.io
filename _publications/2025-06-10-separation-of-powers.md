@@ -21,7 +21,8 @@ venue_full_label: "IEEE/CVF Conference on Computer Vision and Pattern Recognitio
 method: "QACap"
 research_area: "Visual reasoning"
 teaser: "/images/papers/qacap/pipeline.png"
-teaser_hover: "/images/papers/qacap/gradcam-comparison.png"
+card_image: "/images/papers/qacap/card-paper.webp"
+card_image_size: "880x275"
 teaser_alt: "Overview of QACap: a question-aware captioner extracts relevant visual evidence for an off-the-shelf LLM to perform knowledge-based reasoning."
 authors: 'Zhen Yang*, <strong>Zhuo Tao*</strong>, Qi Chen, Liang Li, Yuankai Qi, Anton van den Hengel, and Qingming Huang'
 authors_html: 'Zhen Yang<sup>1,2*</sup>, <strong>Zhuo Tao<sup>1,2*</sup></strong>, Qi Chen<sup>3</sup>, Liang Li<sup>1†</sup>, Yuankai Qi<sup>4†</sup>, Anton van den Hengel<sup>3</sup>, Qingming Huang<sup>1,2</sup>'
@@ -44,7 +45,7 @@ citation: 'Zhen Yang*, <strong>Zhuo Tao*</strong>, Qi Chen, Liang Li, Yuankai Qi
     </div>
 
     <figure class="pp-figure">
-      <button type="button" class="pp-figure-zoom" aria-label="Zoom Figure 2: QACap Pipeline">
+      <button type="button" class="pp-figure-zoom" aria-label="Zoom Figure 1: QACap Pipeline">
         <img src="{{ '/images/papers/qacap/pipeline.png' | relative_url }}" alt="Pipeline of QACap: image and question produce a question-aware caption, which is combined with task instruction and question for an off-the-shelf LLM." loading="eager">
         <span class="pp-zoom-hint">Click to zoom</span>
       </button>
@@ -81,14 +82,14 @@ citation: 'Zhen Yang*, <strong>Zhuo Tao*</strong>, Qi Chen, Liang Li, Yuankai Qi
     <div class="pp-split">
       <div class="pp-prose">
         <p>Knowledge-based Visual Question Answering (KBVQA) couples two fundamentally distinct abilities: <strong>visual observation</strong> (identifying question-relevant details in pixels) and <strong>knowledge reasoning</strong> (retrieving world facts not depicted in the image). End-to-end multimodal training is compute-intensive and often erodes LLM reasoning, whereas generic captions omit the fine visual cues a specific question requires.</p>
-        <p>Prior question-guided captioners (e.g., PromptCap) frequently leak or infer the final answer directly inside the caption—turning the downstream LLM into a rubber stamp. <strong>QACap</strong> restores an explicit boundary: the visual module attends strictly to question-relevant regions and verbalizes observable evidence, letting any modern LLM perform clean, diagnosable reasoning.</p>
+        <p>Prior question-guided captioners (e.g., PromptCap) frequently leak or infer the final answer directly inside the caption—turning the downstream LLM into a rubber stamp. <strong>QACap</strong> restores an explicit boundary: the visual module reports only observable evidence relevant to the question, letting any modern LLM perform clean, diagnosable reasoning.</p>
       </div>
       <figure class="pp-figure">
-        <button type="button" class="pp-figure-zoom" aria-label="Zoom Figure 1: Grad-CAM comparison">
-          <img src="{{ '/images/papers/qacap/gradcam-comparison.png' | relative_url }}" alt="Grad-CAM comparison between BLIP and QACap on OKVQA examples showing question-guided attention on stuffed animal and carrots." loading="lazy">
+        <button type="button" class="pp-figure-zoom" aria-label="Zoom Figure 2: Grad-CAM comparison">
+          <img src="{{ '/images/papers/qacap/gradcam-comparison.png' | relative_url }}" alt="Grad-CAM comparison between BLIP and QACap on two OKVQA examples: in the first, the toy in a boy's backpack appears in cool colors for BLIP and warm ones for QACap; in the second, only the QACap caption names the carrots." loading="lazy">
           <span class="pp-zoom-hint">Click to zoom</span>
         </button>
-        <figcaption><strong>Figure 2 (Paper Fig. 1) — Visual Focus via Grad-CAM.</strong> Standard BLIP produces generic scene summaries (<em>"eating food"</em>), whereas QACap shifts attention directly onto the question-relevant objects (<em>"stuffed animal"</em>, <em>"carrots"</em>).</figcaption>
+        <figcaption><strong>Figure 2 (Paper Fig. 1) — Visual Focus via Grad-CAM.</strong> Standard BLIP produces generic scene summaries (<em>"eating food"</em>), whereas QACap names the question-relevant objects (<em>"stuffed animal"</em>, <em>"carrots"</em>). In the first example's heat maps, the toy appears in cool colors for BLIP and warm ones for QACap.</figcaption>
       </figure>
     </div>
   </div>
@@ -99,7 +100,7 @@ citation: 'Zhen Yang*, <strong>Zhuo Tao*</strong>, Qi Chen, Liang Li, Yuankai Qi
   <div class="pp-container">
     <div class="pp-section__head pp-section__head--center">
       <p class="pp-eyebrow">Methodology</p>
-      <h2>QACap Architecture &amp; Bias-Free Dataset Curation</h2>
+      <h2>QACap Architecture &amp; Leak-Free Dataset Curation</h2>
       <p class="pp-section__lead">Three synergistic mechanisms keep visual feature extraction, caption decoding, and training data faithful to observable question-relevant evidence.</p>
     </div>
 
@@ -128,7 +129,7 @@ citation: 'Zhen Yang*, <strong>Zhuo Tao*</strong>, Qi Chen, Liang Li, Yuankai Qi
     </div>
 
     <figure class="pp-figure">
-      <button type="button" class="pp-figure-zoom" aria-label="Zoom Figure 5: QACap Model Architecture">
+      <button type="button" class="pp-figure-zoom" aria-label="Zoom Figure 3: QACap Model Architecture">
         <img src="{{ '/images/papers/qacap/architecture.png' | relative_url }}" alt="Detailed architecture of QACap showing Image Text Encoding, Question-aware Feature Distilling, Caption Generation with PET, and Question-aware Regional Consistency Learning." loading="lazy">
         <span class="pp-zoom-hint">Click to zoom</span>
       </button>
@@ -137,15 +138,15 @@ citation: 'Zhen Yang*, <strong>Zhuo Tao*</strong>, Qi Chen, Liang Li, Yuankai Qi
 
     <div class="pp-split pp-split--even" style="margin-top: 32px;">
       <figure class="pp-figure">
-        <button type="button" class="pp-figure-zoom" aria-label="Zoom Figure 3: Caption refinement">
-          <img src="{{ '/images/papers/qacap/refinement.png' | relative_url }}" alt="Two caption refinement examples contrasting original leaked GPT-4 captions with refined observation-only captions." loading="lazy">
+        <button type="button" class="pp-figure-zoom" aria-label="Zoom Figure 4: Caption refinement">
+          <img src="{{ '/images/papers/qacap/refinement.png' | relative_url }}" alt="Two caption refinement examples contrasting original leaked GPT-4 captions with regenerated captions that no longer state the answer." loading="lazy">
           <span class="pp-zoom-hint">Click to zoom</span>
         </button>
-        <figcaption><strong>Figure 4 (Paper Fig. 3) — Eliminating Answer Leakage.</strong> Original synthesized captions (OC) inject non-visual knowledge like <em>"at least 18 years of age"</em>; regenerated captions (MC) preserve purely observable evidence (<em>"holding a martini with olives"</em>).</figcaption>
+        <figcaption><strong>Figure 4 (Paper Fig. 3) — Eliminating Answer Leakage.</strong> Original synthesized captions (OC) inject non-visual knowledge like <em>"at least 18 years of age"</em>; regenerated captions (MC) leave the answer out and describe the scene (<em>"holding a martini with olives"</em>).</figcaption>
       </figure>
 
       <figure class="pp-figure">
-        <button type="button" class="pp-figure-zoom" aria-label="Zoom Figure 4: Helpfulness and Truthness Selection">
+        <button type="button" class="pp-figure-zoom" aria-label="Zoom Figure 5: Helpfulness and Truthness Selection">
           <img src="{{ '/images/papers/qacap/selection.png' | relative_url }}" alt="Training sample selection pipeline combining LLM answer score for helpfulness and CLIP similarity score for truthness." loading="lazy">
           <span class="pp-zoom-hint">Click to zoom</span>
         </button>
@@ -244,7 +245,7 @@ citation: 'Zhen Yang*, <strong>Zhuo Tao*</strong>, Qi Chen, Liang Li, Yuankai Qi
             </tbody>
           </table>
         </div>
-        <p class="pp-table-note">Table 2 from CVPR 2025 on the A-OKVQA validation set. QACap achieves especially large gains in the open-ended Direct Answer setting where visual cues cannot be guessed from answer choices. With GPT-4 and InternLM2.5-20B (Fig. 6), QACap further reaches 73.4% DA and 74.8% MC respectively.</p>
+        <p class="pp-table-note">Table 2 from CVPR 2025 on the A-OKVQA validation set. QACap achieves especially large gains in the open-ended Direct Answer setting where visual cues cannot be guessed from answer choices. With GPT-4 and InternLM2.5-20B (Fig. 6), QACap reaches 73.4% DA and 74.8% MC respectively.</p>
       </div>
 
       <!-- Tab 3: Module Ablations -->

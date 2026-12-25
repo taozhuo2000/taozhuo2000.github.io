@@ -9,29 +9,29 @@ excerpt: "从问题动机到三项核心设计，图解 DQR-DETR 如何减少对
 categories: [科研笔记]
 tags: [视频时序定位, 多模态学习, 分布外泛化, DETR]
 header:
-  teaser: /images/blog/dqr-detr-overview-zh.svg
-teaser_alt: "DQR-DETR 概念图：从视频与文本输入，到动态生成、筛选和重校准时刻查询"
+  teaser: /images/papers/dqr-detr/card-post.webp
+teaser_alt: "DQR-DETR 论文中的定位例子：真实区间是 46 到 150 秒，EaTR、MomentDiff 和 QD-DETR 的预测都有明显偏差，DQR-DETR 的预测与它一致"
+teaser_size: "880x356"
 toc: true
 toc_sticky: true
 ---
 
 视频时序定位要回答一个看似简单的问题：给定一段未经裁剪的视频和一句自然语言描述，句子对应的事件从什么时候开始、到什么时候结束？模型在测试样本与训练集相似时取得好成绩并不意外，更值得追问的是：当测试时的时间分布和事件模式发生变化，它还能否找到正确片段？
 
-我们的工作 **DQR-DETR** 研究的正是这一分布外问题。其核心思想是减少模型对固定、可学习时刻查询的依赖，转而根据当前视频与句子动态构造并重校准查询。
+我们的工作 **DQR-DETR** 研究的正是这一分布外问题。其核心思想是减少模型对固定、可学习时刻查询的依赖，转而根据当前视频与句子动态构造并重校准查询（图 1）。
 
-![DQR-DETR 概念流程图](/images/blog/dqr-detr-overview-zh.svg)
-
-*这是一张原创概念图。虚线部分表示训练阶段的渐进语义正则，实线部分概括查询生成、筛选、重校准与边界预测流程。*
+{% include paper-figure.html src="/images/papers/dqr-detr/intro.png" width="2200" height="988"
+   number="1" alt="上排是 Moment-DETR、EaTR 和 MomentDiff 三个小流程图，下方是 DQR-DETR 的大流程图，从一句话和一段机场视频出发，经查询生成、筛选、粗粒度激活和细粒度推理，输出时间轴上的一个片段。"
+   caption="已有方法分别从 (a) 可学习查询、(b) 由视频更新的可学习槽位和 (c) 随机区间出发；(d) DQR-DETR 则根据当前视频和句子生成多尺度查询，再筛选并重校准。" %}
 
 ## 论文信息
 
-**题目：** [Generalizing Beyond Patterns: Dynamic Moment Query Recalibrating for Out-of-Distribution Video Temporal Localization](https://ieeexplore.ieee.org/document/11481791)
-
-**作者：** **Zhuo Tao（陶卓）**、Liang Li、Yunbin Tu、Jiong Yin、Beichen Zhang、Zheng-Jun Zha、Qingming Huang
-
-**发表：** *IEEE Transactions on Multimedia (TMM)*，2026
-
-**链接：** [Paper](https://ieeexplore.ieee.org/document/11481791) · [DOI](https://doi.org/10.1109/TMM.2026.3684315)
+- **题目：** [Generalizing Beyond Patterns: Dynamic Moment Query Recalibrating for Out-of-Distribution Video Temporal Localization](https://ieeexplore.ieee.org/document/11481791)
+- **作者：** **Zhuo Tao（陶卓）**、Liang Li、Yunbin Tu、Jiong Yin、Beichen Zhang、Zheng-Jun Zha、Qingming Huang
+- **发表：** *IEEE Transactions on Multimedia (TMM)*，2026
+- **链接：** [Paper](https://ieeexplore.ieee.org/document/11481791) · [DOI](https://doi.org/10.1109/TMM.2026.3684315)
+- **图片：** 文中插图均取自论文原文，点击可查看原图。
+{: .paper-facts}
 
 ## 论文研究的问题
 
@@ -42,13 +42,21 @@ toc_sticky: true
 
 模型需要输出一个时间区间，也就是与句子最匹配的开始和结束时间。基于 DETR 的方法通常使用一组可训练查询表示候选时刻，再通过视频—文本交互不断优化这些查询。这种范式很有效，但固定查询也可能隐式吸收训练标注中的统计规律。
 
-在同分布测试中，这些规律可以成为有用的先验；一旦测试数据中的时间模式发生变化，它们也可能成为泛化的障碍。模型表面上似乎理解了句子，实际上可能部分依赖“目标通常出现在什么位置、持续多久、属于哪种尺度”等训练集习惯。
+在同分布测试中，这些规律可以成为有用的先验；一旦测试数据中的时间模式发生变化，它们也可能成为泛化的障碍（图 2）。模型表面上似乎理解了句子，实际上可能部分依赖“目标通常出现在什么位置、持续多久、属于哪种尺度”等训练集习惯。
+
+{% include paper-figure.html src="/images/papers/dqr-detr/density-shift.png" width="1907" height="873"
+   number="2" alt="两张并排的密度热力图，横轴为相对起始位置，纵轴为相对时长，深红色区域在左图位于左下方，在右图位于左侧更高处，两图的上半部分几乎没有密度。"
+   caption="分布偏移的一个例子：目标片段的相对时长在训练集 (a) 中集中于 0.2 附近，在测试集 (b) 中集中于 0.4 附近，而两者的密度主峰都靠近视频开头。" %}
 
 因此，论文提出的关键问题是：能否主要依据当前视频和当前句子生成时刻查询，而不是让预测过度依赖固定参数中记忆的模式？
 
 ## 核心思想：让查询随样本动态变化
 
-DQR-DETR 不再让所有样本共享完全相同的固定查询，而是采用由当前内容决定的查询过程：动态生成多尺度查询、选出与当前句子相关的查询，再以由粗到细的方式对其进行重校准。
+DQR-DETR 不再让所有样本共享完全相同的固定查询，而是采用由当前内容决定的查询过程：动态生成多尺度查询、选出与当前句子相关的查询，再以由粗到细的方式对其进行重校准（图 3）。
+
+{% include paper-figure.html src="/images/papers/dqr-detr/architecture.png" width="2200" height="720"
+   number="3" alt="横向流程图，左侧是文本与视频编码器、两个绿色损失框和三层特征交互模块，中间是级联查询生成与 Top-k 选择，右侧是粗、细两个查询模块、片段高亮得分柱状图和用红框标出目标片段的视频帧。"
+   caption="DQR-DETR 的整体结构，从左到右对应下文三个组件：渐进语义正则（PMC 与 RSC 损失）、层次化查询解耦（先生成再筛选）、查询重校准（先粗后细，输出时间区间）。" %}
 
 整个方法可以理解为三步推理：
 
@@ -77,14 +85,26 @@ DQR-DETR 不再让所有样本共享完全相同的固定查询，而是采用�
 
 被选中的查询还会经历两阶段重校准。
 
-1. **视频高亮引导**先激活与视觉相关区域对应的查询，提供较粗的时间范围；
-2. **句子语义引导**再将查询收缩到与语言描述最匹配的片段。
+1. **粗粒度查询激活**先在视频高亮和句子语义的共同引导下激活相关查询，提供较粗的时间范围；
+2. **细粒度查询推理**再结合视频—文本表示，将这些查询收缩到与语言描述最匹配的片段。
 
-两类信号具有互补作用：视频证据帮助模型不遗漏显著候选区域，句子证据则负责判断其中哪一段真正表达了目标事件。最终的查询被用于预测开始和结束边界。
+第一阶段的两类引导信号具有互补作用：视频证据帮助模型不遗漏显著候选区域，句子证据则负责判断其中哪一段真正表达了目标事件。最终的查询被用于预测开始和结束边界。图 4 是其中粗粒度查询激活的结构。
+
+{% include paper-figure.html src="/images/papers/dqr-detr/cqa.png" width="1352" height="1064"
+   number="4" alt="模块流程图，输入查询 U 先后经过自注意力和交叉注意力得到 U1 和 U2，左右两侧各有一条橙色权重曲线汇入中间的加权求和，再经线性层并与 U 相加后输出。"
+   caption="粗粒度查询激活是重校准的第一阶段：句子 token（黄）给出语义权重，高亮 token（橙）给出高亮权重，两组权重同时作用于被选中的查询，得到增强后的查询。" %}
 
 ## 实验能够说明什么
 
-论文在 **QVHighlights、Charades-STA 和 TACoS** 上进行了实验，并报告了整体达到当时先进水平，尤其在所评估的分布外场景中表现出更明显的优势。
+论文在 **QVHighlights、Charades-STA 和 TACoS** 上进行了实验，并报告了整体达到当时先进水平，尤其在所评估的分布外场景中表现出更明显的优势（图 5）。图 6 是两个定位例子。
+
+{% include paper-figure.html src="/images/papers/dqr-detr/ood-comparison.png" width="1818" height="720"
+   number="5" alt="分组柱状图，在 Charades-STA、Charades-STA-Len 和 Charades-STA-Mom 上的 R@0.5 依次为：MMN 47.31、34.31、27.2，Moment-DETR 53.63、34.39、22.16，MomentDiff 51.94、38.32、33.59，DQR-DETR 54.52、60.03、44.03。"
+   caption="与同分布的 Charades-STA 相比，三种已有方法的 R@0.5 在时长偏移（Len）和位置偏移（Mom）划分中都下降，Moment-DETR 降幅最大；DQR-DETR（红）只在 Mom 划分中下降。" %}
+
+{% include paper-figure.html src="/images/papers/dqr-detr/qualitative.png" width="2200" height="487"
+   number="6" alt="左右两组视频帧和起止时间条，左侧是一人打开厨房橱柜取清洁剂，EaTR、MomentDiff、QD-DETR 分别预测 2.0 至 10.1、0 至 3、6.7 至 12.5 秒，右侧是一位女士对着镜头说话，先穿连帽衫，后穿黑色 T 恤，三者分别预测 112 至 150、78 至 142、8 至 26 秒。"
+   caption="两个定性示例，不代表平均表现；绿色为真值，橙色为已有方法，紫色为 DQR-DETR。(a) 中它预测 5.3 至 10.2 秒，真值为 5.3 至 10.8 秒；(b) 中两者同为 46 至 150 秒。" %}
 
 更严谨的理解并不是“动态查询解决了所有分布偏移”，而是：在论文测试的基准和 OOD 设定中，根据当前样本生成并重校准查询，比只依赖固定可学习查询模式更稳健。
 
@@ -107,8 +127,14 @@ DQR-DETR 的结论需要放在已有证据范围内理解。
 - 方法包含多个相互作用的组件，实际应用时还需要结合消融实验、计算开销和具体场景需求进行判断。
 - 时间区间定位只是视频理解的一层。如何解释匹配原因、处理歧义描述，以及迁移到更长视频，仍是值得继续研究的问题。
 
+图 7 是论文给出的一个失败例子。
+
+{% include paper-figure.html src="/images/papers/dqr-detr/failure-case.png" width="1457" height="623"
+   number="7" alt="一排厨房视频帧，穿黑白条纹上衣的男子先后出现在橱柜、水槽和案板前，下方绿色条和紫色条内各有一条虚线箭头，分别标出真值区间和更短的预测区间。"
+   caption="一个失败案例：句子串联了从进厨房到冲洗大蒜的四个动作，真值为 6.8 至 55.5 秒，模型只给出 24.2 至 46.4 秒，开头和结尾都没有覆盖到。" %}
+
 ## 总结
 
 DQR-DETR 最值得保留的并不是某一个基准结果，而是一条方法论：如果某类预测对象容易记忆训练分布，就尽量根据当前输入构造它，并使用多种证据持续校准。
 
-在视频时序定位中，这一思路被落实为：生成上下文感知事件查询，利用语言进行筛选，再从视频高亮到句子语义逐步细化，最后预测时间边界。从固定查询模式转向动态查询形成，正是这项工作的核心。
+在视频时序定位中，这一思路被落实为：生成上下文感知事件查询，利用语言进行筛选，再由视频高亮和句子语义共同激活，随后逐步细化，最后预测时间边界。从固定查询模式转向动态查询形成，正是这项工作的核心。

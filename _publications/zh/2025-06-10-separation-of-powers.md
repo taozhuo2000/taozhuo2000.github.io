@@ -18,14 +18,15 @@ venue_full_label: "IEEE/CVF 计算机视觉与模式识别会议 (CVPR 2025)，p
 method: "QACap"
 research_area: "视觉推理"
 teaser: "/images/papers/qacap/pipeline.png"
-teaser_hover: "/images/papers/qacap/gradcam-comparison.png"
+card_image: "/images/papers/qacap/card-paper.webp"
+card_image_size: "880x275"
 teaser_alt: "QACap 流程示意：提取与问题相关的视觉证据，再交由现成大语言模型完成知识推理。"
 authors: 'Zhen Yang*, <strong>Zhuo Tao*</strong>, Qi Chen, Liang Li, Yuankai Qi, Anton van den Hengel, and Qingming Huang'
 authors_html: 'Zhen Yang<sup>1,2*</sup>, <strong>Zhuo Tao<sup>1,2*</sup></strong>, Qi Chen<sup>3</sup>, Liang Li<sup>1†</sup>, Yuankai Qi<sup>4†</sup>, Anton van den Hengel<sup>3</sup>, Qingming Huang<sup>1,2</sup>'
 affiliations: '<sup>1</sup>中国科学院计算技术研究所 &nbsp;·&nbsp; <sup>2</sup>中国科学院大学 &nbsp;·&nbsp; <sup>3</sup>阿德莱德大学 &nbsp;·&nbsp; <sup>4</sup>麦考瑞大学'
 author_notes: '* 共同第一作者。 &nbsp; † 通讯作者。'
 note: "* 共同一作"
-summary: "以问题感知图像描述精准提取视觉证据，为现成大语言模型提供清晰、可解释的零样本知识型视觉问答接口。"
+summary: "面向知识型视觉问答：先针对问题，用一段文字描述图中看得见的相关内容，再由现成的大语言模型结合自身知识零样本作答；这段描述可以直接查看。"
 paperurl: "https://openaccess.thecvf.com/content/CVPR2025/papers/Yang_Separation_of_Powers_On_Segregating_Knowledge_from_Observation_in_LLM-enabled_CVPR_2025_paper.pdf"
 doiurl: "https://doi.org/10.1109/CVPR52734.2025.02305"
 dblpurl: "https://dblp.org/rec/conf/cvpr/YangT00QHH25"
@@ -45,7 +46,7 @@ citation: 'Zhen Yang*, <strong>Zhuo Tao*</strong>, Qi Chen, Liang Li, Yuankai Qi
         <img src="{{ '/images/papers/qacap/pipeline.png' | relative_url }}" alt="QACap 推理流程：输入图像与问题生成问题感知描述，与任务指令拼接后送入现成 LLM 生成答案。" loading="eager">
         <span class="pp-zoom-hint">点击放大原图</span>
       </button>
-      <figcaption><strong>图 1（原论文 Fig. 2）— 整体框架流程。</strong>QACap 根据输入图像与问题生成问题相关的视觉上下文描述；随后将任务指令、视觉上下文与原始问题输入现成 LLM，由其结合自身世界知识输出精准答案。</figcaption>
+      <figcaption><strong>图 1（原论文 Fig. 2）— 整体框架流程。</strong>QACap 根据输入图像与问题生成问题相关的视觉上下文描述；随后将任务指令、视觉上下文与原始问题输入现成 LLM，由其结合自身世界知识给出可解释的答案。</figcaption>
     </figure>
 
     <div class="pp-stats">
@@ -82,10 +83,10 @@ citation: 'Zhen Yang*, <strong>Zhuo Tao*</strong>, Qi Chen, Liang Li, Yuankai Qi
       </div>
       <figure class="pp-figure">
         <button type="button" class="pp-figure-zoom" aria-label="放大查看图 2：BLIP 与 QACap 的 Grad-CAM 注意力对比">
-          <img src="{{ '/images/papers/qacap/gradcam-comparison.png' | relative_url }}" alt="Grad-CAM 对比图：QACap 能够精准聚焦到问题相关的玩偶和胡萝卜，而 BLIP 仅输出泛化场景描述。" loading="lazy">
+          <img src="{{ '/images/papers/qacap/gradcam-comparison.png' | relative_url }}" alt="BLIP 与 QACap 在两个 OKVQA 示例上的 Grad-CAM 对比图：第一例中，男孩背包里的玩具熊在 BLIP 中是冷色，在 QACap 中是暖色；第二例中，只有 QACap 的描述写出了胡萝卜。" loading="lazy">
           <span class="pp-zoom-hint">点击放大原图</span>
         </button>
-        <figcaption><strong>图 2（原论文 Fig. 1）— Grad-CAM 视觉聚焦对比。</strong>通用 BLIP 仅输出笼统描述（如“吃食物”），而 QACap 在问题引导下将注意力精准聚焦到与问题直接相关的目标（如 <em>stuffed animal</em>、<em>carrots</em>）。</figcaption>
+        <figcaption><strong>图 2（原论文 Fig. 1）— Grad-CAM 视觉聚焦对比。</strong>通用 BLIP 仅输出笼统描述（如“吃食物”），而 QACap 在问题引导下写出了与问题直接相关的目标（如 <em>stuffed animal</em>、<em>carrots</em>）。第一例的热力图里，玩具熊在 BLIP 中是冷色，在 QACap 中是暖色。</figcaption>
       </figure>
     </div>
   </div>
@@ -135,10 +136,10 @@ citation: 'Zhen Yang*, <strong>Zhuo Tao*</strong>, Qi Chen, Liang Li, Yuankai Qi
     <div class="pp-split pp-split--even" style="margin-top: 32px;">
       <figure class="pp-figure">
         <button type="button" class="pp-figure-zoom" aria-label="放大查看图 4：描述精炼与防答案泄露示例">
-          <img src="{{ '/images/papers/qacap/refinement.png' | relative_url }}" alt="数据精炼前后对比示例：剔除原始合成描述中的外部知识泄露，仅保留可观察的视觉事实。" loading="lazy">
+          <img src="{{ '/images/papers/qacap/refinement.png' | relative_url }}" alt="两个数据精炼前后对比示例：原始合成描述泄露了答案，重生成后的描述不再写出答案。" loading="lazy">
           <span class="pp-zoom-hint">点击放大原图</span>
         </button>
-        <figcaption><strong>图 4（原论文 Fig. 3）— 消除答案泄露的数据精炼。</strong>原始合成描述（OC）常直接注入图像中不可见的外部常识（如“加拿大法定饮酒年龄 18 岁”），重生成后的描述（MC）严格聚焦于可观察视觉细节（“手持马提尼酒庆祝”）。</figcaption>
+        <figcaption><strong>图 4（原论文 Fig. 3）— 消除答案泄露的数据精炼。</strong>原始合成描述（OC）常直接注入图像中不可见的外部常识（如“加拿大法定饮酒年龄 18 岁”），重生成后的描述（MC）不再写出答案，而是描述画面场景（“手持马提尼酒庆祝”）。</figcaption>
       </figure>
 
       <figure class="pp-figure">
@@ -328,7 +329,7 @@ citation: 'Zhen Yang*, <strong>Zhuo Tao*</strong>, Qi Chen, Liang Li, Yuankai Qi
           <img src="{{ '/images/papers/qacap/caption-prompt-ablation.png' | relative_url }}" alt="通用描述与问题感知描述对比柱状图，以及单词回答与开放式回答格式对比柱状图。" loading="lazy">
           <span class="pp-zoom-hint">点击放大原图</span>
         </button>
-        <figcaption><strong>图 7（原论文 Fig. 7）— 描述条件化与提示形式消融。</strong>问题感知描述在直接问答设定下显著超越通用 BLIP 描述；同时，允许自然推理的开放式回答比传统单词式回答准确率更高、可读性更强。</figcaption>
+        <figcaption><strong>图 7（原论文 Fig. 7）— 描述条件化与提示形式消融。</strong>问题感知描述在直接问答设定下显著超越通用 BLIP 描述；同时，允许自然推理的开放式回答在两个数据集上的准确率都高于传统单词式回答。</figcaption>
       </figure>
     </div>
 
